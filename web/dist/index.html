@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Sign in | Inet VDI</title>
+  <link rel="stylesheet" href="./web-rdp.css" />
+  <script type="module" src="./web-rdp.js"></script>
+</head>
+
+<body class="login-page">
+  <main class="login-layout">
+    <section class="portal-intro" aria-label="Inet VDI">
+      <a class="brand" href="/" aria-label="Inet VDI home">
+        <span class="brand-mark" aria-hidden="true">VDI</span>
+        <span>INET <b>VDI</b><small>REMOTE ACCESS</small></span>
+      </a>
+      <div class="intro-copy">
+        <p class="eyebrow">SECURE WORKSPACE</p>
+        <h1>Your work.<br />Anywhere.</h1>
+        <p>Connect to your Windows desktop securely from your browser.</p>
+      </div>
+      <div class="intro-footer"><span class="status-dot"></span> Private connection to your organization</div>
+    </section>
+    <section class="login-side">
+      <form id="login-form" class="login-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>Sign in to your workspace</h2>
+        <p class="form-intro">Use your Windows account to continue.</p>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" placeholder="DOMAIN\username" required autofocus />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+          placeholder="Enter your password" required />
+        <p id="login-error" class="form-message" role="alert" hidden></p>
+        <button id="login-button" class="primary-button" type="submit">Sign in <span
+            aria-hidden="true">→</span></button>
+        <p class="hint">Domain account? Enter DOMAIN\user or user@domain.</p>
+      </form>
+      <footer class="login-footer">Inet VDI <span>·</span> Secure remote access</footer>
+    </section>
+  </main>
+</body>
+
+</html>

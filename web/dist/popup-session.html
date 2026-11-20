@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" style="height: 100%; margin: 0; padding: 0; overflow: hidden">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.png" />
+    <link href="./material-icons/index.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Mono" />
+    <link href="./beercss/beer.min.css" rel="stylesheet" />
+    <link href="./theme.css" rel="stylesheet" />
+    <script src="./beercss/beer.min.js" type="text/javascript"></script>
+    <script type="module" src="./iron-remote-desktop/iron-remote-desktop.js"></script>
+    <meta name="viewport" content="width=device-width" />
+    
+		<link rel="modulepreload" href="./_app/immutable/entry/start.318037d7.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/index.bedba324.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/singletons.a3ec9f42.js">
+		<link rel="modulepreload" href="./_app/immutable/chunks/index.f9022e7b.js">
+		<link rel="modulepreload" href="./_app/immutable/entry/app.03b746c3.js">
+  </head>
+  <body class="light no-scroll-bar" style="height: 100%; margin: 0; padding: 0">
+    <div style="display: contents" class="mdc-typography--font-family">
+			<script>
+				{
+					__sveltekit_31zsuz = {
+						base: new URL(".", location).pathname.slice(0, -1),
+						env: {}
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("./_app/immutable/entry/start.318037d7.js"),
+						import("./_app/immutable/entry/app.03b746c3.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+  </body>
+</html>
+
+<style>
+  .no-scroll-bar {
+    scrollbar-width: none;
+  }
+
+  .no-scroll-bar::-webkit-scrollbar {
+    display: none;
+  }
+</style>

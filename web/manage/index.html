@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+<title>INET Horizon® Console</title>
+<style>
+:root{--ink:#313131;--mute:#6d7a86;--line:#d7d7d7;--acc:#0072a3;--acc2:#005a82;--side:#323d47;--ok:#2e8b57;--warn:#d68a00;--bad:#d92b2b;font-family:Metropolis,"Segoe UI",-apple-system,Roboto,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#fff;font-size:13px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#f1f1f1}::-webkit-scrollbar-thumb{background:#c1c1c1;border-radius:2px}
+a{color:var(--acc)}
+.hb{background:#fff;border:1px solid #ccc;color:#333;border-radius:3px;font-size:12px;padding:4px 11px;cursor:pointer}
+.hb:hover:not(:disabled){background:#f5f5f5;border-color:#b3b3b3}.hb:disabled{background:#fafafa;border-color:#e5e5e5;color:#b3b3b3;cursor:not-allowed}
+.hp{background:var(--acc);border:1px solid var(--acc);color:#fff;border-radius:3px;font-size:12px;font-weight:500;padding:5px 14px;cursor:pointer}.hp:hover:not(:disabled){background:var(--acc2)}.hp:disabled{opacity:.5;cursor:not-allowed}
+.hd{color:var(--bad)}
+.ib{border:0;background:none;font-size:15px;cursor:pointer;color:#566573;padding:2px 6px;border-radius:3px}.ib:hover:not(:disabled){background:#f0f0f0}.ib:disabled{opacity:.35;cursor:default}
+input,select,textarea{border:1px solid #ccc;border-radius:3px;padding:5px 9px;font-size:12.5px;background:#fff;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--acc)}
+label{display:grid;gap:4px;font-weight:600;font-size:12px;color:#333}label.i{display:flex;align-items:center;gap:7px;font-weight:400}
+small,.mu{color:var(--mute);font-size:11.5px}code{background:#f1f3f5;padding:1px 5px;border-radius:2px;word-break:break-all}
+/* login */
+#login,#cn{min-height:100%;display:flex;flex-direction:column;background:#f5f7fa}
+.lh{background:#fff;border-bottom:1px solid #e3e3e3;padding:10px 24px}
+.lm{flex:1;display:grid;place-items:center;padding:16px}
+.lc{background:#fff;border:1px solid var(--line);border-radius:4px;padding:34px 42px;width:100%;max-width:430px;display:grid;gap:14px;box-shadow:0 10px 25px -5px #0000001a}
+.lc h1{margin:0;font-size:20px;font-weight:500;text-align:center}.err{color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:3px;padding:7px 10px;font-size:12px}
+/* shell */
+#app{height:100%;display:flex;flex-direction:column}
+.hdr{height:46px;border-bottom:1px solid #d9d9d9;display:flex;align-items:center;justify-content:space-between;padding:0 12px;flex-shrink:0;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px}.logo b{width:28px;height:24px;background:#3d464d;color:#fff;font-size:11px;border-radius:2px;display:grid;place-items:center;letter-spacing:-.05em}
+.logo sup{font-size:9px}.pod{font-weight:500;font-size:12.5px}
+.hr{display:flex;align-items:center;gap:10px;font-size:12px;color:#566573}
+.tag{font-size:10px;background:#e5e5e5;color:#444;padding:1px 6px;border-radius:3px;font-weight:500}.tag.a{background:#dcefe5;color:#1d6b43}
+.body{flex:1;display:flex;overflow:hidden}
+aside{width:220px;background:var(--side);color:#d8e0e7;overflow-y:auto;flex-shrink:0;font-size:12.5px}
+.sum{background:#29323b;border-bottom:1px solid #414e5b;padding:8px 12px;font-size:11.5px}
+.sumh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3e4b57;padding-bottom:6px;margin-bottom:6px;color:#c4ced6}
+.sumh button{background:none;border:0;color:#c4ced6;cursor:pointer;font-size:14px}.sumh button:hover{color:#fff}
+.sr{display:flex;justify-content:space-between;padding:3px 0;cursor:pointer}.sr:hover{color:#fff}
+.nh{padding:9px 12px 4px;color:#e2e8f0;font-weight:500}
+aside nav a{display:block;padding:7px 12px 7px 30px;color:#cfd8e0;text-decoration:none}
+aside nav a:hover{background:#3e4b57;color:#fff}aside nav a.on{background:#546270;color:#fff;font-weight:500}
+main{flex:1;overflow:auto;padding:16px 24px 30px;min-width:0}
+h1{font-size:22px;font-weight:400;margin:0 0 14px}h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.tb .sp{flex:1}.fi{width:190px}
+.dg{border:1px solid var(--line);border-radius:2px;margin-bottom:14px}.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{background:#fafafa;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;padding:8px 12px;white-space:nowrap}
+td{border-bottom:1px solid #ededed;font-size:12.5px;padding:7px 12px;white-space:nowrap}tr:hover td{background:#f2f7fa}tr.sel td{background:#e3f0f7}
+td.c,th.c{width:34px;text-align:center}
+.dgf{background:#fafafa;border-top:1px solid var(--line);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#666}
+.st{display:inline-flex;align-items:center;gap:5px}.st i{width:13px;height:13px;border-radius:50%;color:#fff;font:700 9px/13px sans-serif;text-align:center;background:var(--ok)}
+.st.w{color:#b57400}.st.w i{background:var(--warn)}.st.e{color:var(--bad)}.st.e i{background:var(--bad)}.st.o{color:var(--ok)}
+.bar{height:8px;background:#e6e9ec;border-radius:2px;overflow:hidden;min-width:70px;flex:1}.bar i{display:block;height:100%;background:#0079b8}.bar i.m{background:var(--warn)}.bar i.h{background:var(--bad)}
+.bl{display:flex;align-items:center;gap:8px;min-width:130px}.bl span{font-size:11.5px;min-width:60px;text-align:right}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:3px;background:#fff;padding:14px 16px;margin-bottom:14px}.g3 .card{margin:0}
+details{border:1px solid var(--line);border-radius:2px;margin-bottom:8px}summary{background:#fafafa;padding:7px 12px;cursor:pointer;display:flex;justify-content:space-between;font-weight:500;font-size:12px}
+.hrow{display:flex;gap:16px;align-items:center;padding:6px 14px 6px 28px;border-top:1px solid #f0f0f0;font-size:12px}.hrow b{width:150px;font-weight:400;overflow:hidden;text-overflow:ellipsis}.hrow span.m{color:#555;flex:1}
+.donut{display:grid;place-items:center;padding:6px}.donut svg{width:140px;height:140px;transform:rotate(-90deg)}
+.lg{display:flex;gap:14px;justify-content:center;font-size:11px;color:#555;margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px}
+.big{font-size:38px;font-weight:300;line-height:1}.chart{display:flex;align-items:flex-end;gap:26px;height:120px;border-bottom:1px solid #ccc;padding:0 20px;flex:1}
+.cg{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%}.cg i{width:22px;min-height:3px}
+.cl{display:flex;gap:26px;padding:4px 20px;text-align:center;font-size:11px;color:#555}.cl span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.panel{border:1px solid var(--line);border-radius:3px;padding:14px 16px;margin-bottom:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+dialog{border:1px solid var(--line);border-radius:3px;padding:0;width:min(440px,94vw);box-shadow:0 10px 30px #0004}dialog::backdrop{background:#0006}
+dialog form{display:grid;gap:12px;padding:18px 20px}dialog h3{font-size:17px;font-weight:400}.acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--side);color:#fff;font-size:12px;padding:9px 14px;border-radius:3px;border-left:4px solid #0091da;max-width:380px;z-index:99}#toast.e{border-left-color:var(--bad)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:3px;padding:10px 14px}.kpi small{display:block}.kpi b{display:block;font-size:24px;font-weight:300;margin:2px 0 4px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}.g2>.card,.g3b>.card{margin:0}
+.g3b{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.sc{max-height:310px;overflow:auto}.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 8px 28px}.chip{font-size:11.5px;background:#eef2f5;border-radius:10px;padding:2px 9px;text-decoration:none;color:#2b3b47}.chip:hover{background:#dde8f0}
+.hs{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;font-size:11.5px;margin:7px 0}.hs b{text-align:right;font-weight:500}.hs .bar{min-width:0}
+.seg{display:flex;height:12px;border-radius:2px;overflow:hidden;background:#e6e9ec;margin:8px 0}.seg i{display:block}
+.fl{display:flex;gap:6px}.fl .hb.on{background:#e3f0f7;border-color:var(--acc);color:var(--acc)}
+@media(max-width:900px){.body{flex-direction:column}aside{width:100%;max-height:40vh}.g3,.g2{grid-template-columns:1fr}.pod{display:none}main{padding:12px}}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <div class="lh"><div class="logo"><b>VDI</b><span>INET Horizon<sup>®</sup> <small>| Management Console</small></span></div></div>
+  <div class="lm"><form class="lc" id="lform">
+    <h1>Sign in to Console</h1><div class="mu" style="text-align:center">Use your Windows / Active Directory account</div>
+    <label>Username<input id="lu" placeholder="DOMAIN\username or username@domain" autocomplete="username" required autofocus></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lerr" hidden></div><button class="hp" id="lbtn">Sign in</button>
+  </form></div>
+</section>
+
+<section id="cn" hidden>
+  <div class="lh"><div class="logo"><b>VDI</b><span>INET Horizon<sup>®</sup> <small>| Remote Desktop</small></span></div></div>
+  <div class="lm"><form class="lc" id="cform-wrap">
+    <h1>Remote Desktop</h1><div class="mu" id="cmsg" style="text-align:center">Waiting for credentials…</div>
+    <div id="cform" hidden style="display:grid;gap:14px">
+      <label>Username<input id="cu" list="cul" placeholder="DOMAIN\username" autocomplete="off" required></label><datalist id="cul"></datalist>
+      <label>Password<input id="cpw" type="password" autocomplete="off" required></label>
+      <label class="i"><input type="checkbox" id="crm" checked> Remember this user (password is never stored)</label>
+      <div class="err" id="cerr" hidden></div><button class="hp" id="cgo">Connect</button></div>
+  </form></div>
+</section>
+
+<div id="app" hidden>
+  <header class="hdr">
+    <div class="logo"><b>VDI</b><span>INET Horizon<sup>®</sup></span></div>
+    <div class="pod" id="pod"></div>
+    <div class="hr"><span id="who"></span><span class="tag" id="role"></span><button class="hb" id="lo">Sign out</button></div>
+  </header>
+  <div class="body">
+    <aside>
+      <div class="sum"><div class="sumh"><span id="upd">Updated —</span><button id="rf" title="Refresh">⟳</button></div>
+        <div class="sr" data-go="sessions"><span>Sessions</span><span id="s-ses">0</span></div>
+        <div class="sr" data-go="servers"><span>Servers online</span><span id="s-srv">0/0</span></div>
+        <div class="sr" data-go="dashboard"><span>Problem servers</span><span id="s-bad">0</span></div>
+        <div class="sr" data-go="events"><span>Events</span><span id="s-evt">—</span></div>
+        <div class="sr" data-go="settings"><span>Certificate</span><span id="s-cert">—</span></div></div>
+      <nav id="nav">
+        <div class="nh">Monitor</div><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#events" data-v="events">Events</a><a href="#sessions" data-v="sessions">Sessions</a>
+        <div class="nh">Inventory</div><a href="#desktops" data-v="desktops">Desktops</a><a href="#applications" data-v="applications">Applications</a><a href="#machines" data-v="machines">Machines</a>
+        <div class="nh">Settings</div><a href="#servers" data-v="servers">Servers</a><a href="#settings" data-v="settings" data-admin>Global Settings</a>
+      </nav>
+    </aside>
+    <main id="view" aria-label="VDI dashboard"></main>
+  </div>
+</div>
+<dialog id="dlg"></dialog><div id="toast" hidden></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const K={t:"inet-vdi-manage-token",e:"inet-vdi-manage-token-expiry",u:"inet-vdi-manage-user",ru:"inet-vdi-rdp-users"};
+const TTL_MS=12*3600*1000; // client-side token lifetime (server manage sessions have no expiry yet)
+const S={me:null,servers:[],stats:{},cfg:null,cfgBusy:false,timer:null,view:"",q:"",sel:new Set(),exp:null,pairVisible:false,hf:"all",open:new Set(),busy:false,goQ:"",goExp:null,events:null,eventsBusy:false,apps:null,appsBusy:false,
+  at:{},page:1,ps:25,todo:0,done:0,again:false,againForce:false,ft:0,eventsAt:0,appsAt:0,eventsDone:0,appsDone:0};
+
+/* ---------- helpers ---------- */
+let tt;function toast(m,e){const t=$("#toast");t.textContent=m;t.className=e?"e":"";t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
+async function api(path,opt={}){
+  const {timeout,...o}=opt;
+  const h={Authorization:"Bearer "+(localStorage.getItem(K.t)||"")};
+  if(o.body&&!(o.body instanceof FormData)){h["Content-Type"]="application/json";o.body=JSON.stringify(o.body)}
+  const ctl=new AbortController(),tm=timeout?setTimeout(()=>ctl.abort(),timeout):0;
+  try{
+    const r=await fetch(path,{...o,headers:h,cache:"no-store",signal:ctl.signal});let b={};try{b=await r.json()}catch{}
+    if(r.status===401&&S.me){logout(true);throw new Error("Session expired, please sign in again")}
+    if(!r.ok){const e=new Error(b.error||"HTTP "+r.status);e.body=b;throw e}
+    return b;
+  }catch(e){if(e.name==="AbortError")throw new Error("timeout");throw e}
+  finally{clearTimeout(tm)}
+}
+const admin=()=>S.me&&S.me.isAdmin;
+const pct=n=>Math.max(0,Math.min(100,Math.round(n||0)));
+const bar=(p,t)=>{p=pct(p);return `<div class="bl"><div class="bar"><i class="${p>85?"h":p>65?"m":""}" style="width:${p}%"></i></div><span>${t??p+"%"}</span></div>`};
+const gb=mb=>((mb||0)/1024).toFixed(1);
+const osName=x=>[x.os_version,x.os_release&&"version "+x.os_release,x.os_build&&"build "+x.os_build,x.os_architecture].filter(Boolean).join(" · ");
+const fullUser=m=>(m.domain&&m.domain!=="."?m.domain+"\\":"")+m.username;
+const st=(c,t)=>`<span class="st ${c}"><i>${c==="e"?"✕":c==="w"?"!":"✓"}</i>${esc(t)}</span>`;
+const srv=id=>S.servers.find(s=>s.id===id);
+const known=s=>!!S.stats[s.id];
+const online=s=>known(s)&&!S.stats[s.id].offline;
+const stCell=(s,ok="Online")=>!known(s)?st("w","Loading…"):online(s)?st("o",ok):st("e","Offline");
+const X=s=>S.stats[s.id]||{};
+const nameOf=s=>s.name||s.host_port;
+const match=t=>!S.q||String(t).toLowerCase().includes(S.q.toLowerCase());
+const filtered=()=>S.servers.filter(s=>match(nameOf(s)+" "+s.host_port));
+const pageRows=a=>{const pg=Math.max(1,Math.ceil(a.length/S.ps));if(S.page>pg)S.page=pg;return a.slice((S.page-1)*S.ps,S.page*S.ps)};
+const chk=(k)=>`<td class="c"><input type="checkbox" data-k="${esc(k)}" ${S.sel.has(k)?"checked":""}></td>`;
+const tb=(btns,f=true)=>`<div class="tb">${btns}<span class="sp"></span>${f?`<input id="flt" class="fi" placeholder="Filter" value="${esc(S.q)}">`:""}<button class="ib" id="rf2" title="Refresh">⟳</button></div>`;
+const grid=(head,rows,n,paged)=>{const pg=Math.max(1,Math.ceil(n/S.ps)),a=(S.page-1)*S.ps+1,b=Math.min(n,S.page*S.ps);
+  return `<div class="dg"><div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${rows||`<tr><td colspan="20" class="mu" style="text-align:center;padding:18px">No items to display</td></tr>`}</tbody></table></div>
+  <div class="dgf"><span>${S.sel.size?S.sel.size+" selected":""}</span>${paged?`<span>${n?a+" - "+b+" of "+n:"0"} items · <button class="ib" data-pg="-1" ${S.page<=1?"disabled":""}>‹</button> ${S.page}/${pg} <button class="ib" data-pg="1" ${S.page>=pg?"disabled":""}>›</button> <select id="ps" style="width:auto;padding:1px 4px">${[25,50,100].map(v=>`<option ${v===S.ps?"selected":""}>${v}</option>`).join("")}</select> / page</span>`:`<span>${n?"1 - "+n+" of "+n+" items":"0 items"}</span>`}</div></div>`};
+
+/* ---------- auth ---------- */
+const saveSession=(t,me)=>{localStorage.setItem(K.t,t);localStorage.setItem(K.e,String(Date.now()+TTL_MS));localStorage.setItem(K.u,JSON.stringify(me))};
+const clearSession=()=>[K.t,K.e,K.u].forEach(k=>localStorage.removeItem(k));
+const tokenAlive=()=>!!localStorage.getItem(K.t)&&+localStorage.getItem(K.e)>Date.now();
+function showLogin(msg){S.me=null;clearInterval(S.timer);$("#app").hidden=true;$("#login").hidden=false;const el=$("#lerr");el.hidden=!msg;el.textContent=msg||""}
+async function logout(expired){try{if(!expired)await api("/api/manage-logout",{method:"POST"})}catch{}clearSession();showLogin(expired?"Session expired, please sign in again":"")}
+$("#lform").addEventListener("submit",async ev=>{
+  ev.preventDefault();const b=$("#lbtn");b.disabled=true;
+  try{
+    const r=await fetch("/api/manage-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#lu").value.trim(),password:$("#lp").value})});
+    const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||"Sign in failed");
+    const me={username:d.username,domain:d.domain,isAdmin:d.isAdmin,role:d.role};saveSession(d.token,me);$("#lp").value="";enter(me);
+  }catch(e){showLogin(e.message)}finally{b.disabled=false}
+});
+$("#lo").onclick=()=>logout(false);$("#rf").onclick=()=>refresh(true,true);
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&(g.dataset.go!=="settings"||admin()))location.hash="#"+g.dataset.go});
+async function boot(){
+  if(!tokenAlive()){clearSession();return showLogin()}
+  try{const d=await api("/api/manage-me");enter({username:d.username,domain:d.domain,isAdmin:d.isAdmin,role:d.role})}
+  catch(e){if(!/expired/.test(e.message)){clearSession();showLogin("Invalid session, please sign in again")}}
+}
+function enter(me){
+  S.me=me;$("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=fullUser(me);
+  const r=$("#role");r.textContent=me.isAdmin?"Administrator":"Read-only";r.className="tag"+(me.isAdmin?" a":"");
+  document.querySelectorAll("[data-admin]").forEach(a=>a.hidden=!me.isAdmin);
+  if(!location.hash)location.hash="#dashboard";
+  route();clearInterval(S.timer);S.timer=setInterval(()=>load(false),5000);
+}
+
+/* ---------- data (lazy) ---------- */
+const ttl=()=>S.servers.length>30?15000:5000; // big fleets refresh less often
+function scope(){ // which servers does this page need stats for?
+  const v=S.view;
+  if(v==="machines"||v==="servers"||v==="desktops")return pageRows(filtered());
+  if(v==="events"||v==="applications")return [];
+  if(v==="settings")return S.servers.filter(s=>s.is_local);
+  return S.servers; // dashboard, sessions
+}
+async function loadStats(list,force){
+  const todo=list.filter(s=>force||!S.stats[s.id]||Date.now()-(S.at[s.id]||0)>ttl());
+  S.todo=todo.length;S.done=0;
+  await pool(todo,async s=>{
+    S.stats[s.id]=await api("/api/manage/node-stats?node="+encodeURIComponent(s.id),{timeout:4000}).catch(e=>({offline:true,error:e.message}));
+    S.at[s.id]=Date.now();S.done++;later(); // draw as results arrive
+  },12);
+}
+async function load(force){
+  if(!S.me)return;
+  if(S.busy){S.again=true;S.againForce=S.againForce||!!force;return}
+  S.busy=true;
+  try{
+    const d=await api("/api/manage/nodes",{timeout:5000});S.servers=[d.local,...(d.nodes||[])];
+    const ids=new Set(S.servers.map(s=>s.id));Object.keys(S.stats).forEach(k=>ids.has(k)||delete S.stats[k]);
+    await loadStats(scope(),force);
+    $("#upd").textContent="Updated "+new Date().toLocaleTimeString();
+  }catch(e){if(S.me)toast(e.message,true)}
+  finally{S.busy=false;if(S.view==="settings"&&!S.setStats&&S.stats.local){S.setStats=true;render()}if(S.again){const f=S.againForce;S.again=false;S.againForce=false;load(f)}else later()}
+}
+function refresh(manual,force=manual){if(manual&&S.servers.length)render();return load(force)}
+let rt=0;
+function renderKeep(){const a=document.activeElement,f=a&&a.id==="flt",p=f?a.selectionStart:0;render();if(f){const g=$("#flt");g.focus();g.setSelectionRange(p,p)}}
+function later(){ // throttled redraw
+  if(rt||!S.me)return;
+  rt=setTimeout(()=>{rt=0;const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=="flt"&&a.id!=="ps";
+    if(S.view==="settings"||$("#dlg").open||typing)summary();else renderKeep()},250);
+}
+async function pool(items,fn,n){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const j=i++;out[j]=await fn(items[j])}}));return out}
+function summary(){
+  const on=S.servers.filter(online),sum=k=>on.reduce((a,s)=>a+(X(s)[k]||0),0),loc=X({id:"local"});
+  $("#s-ses").textContent=sum("active_sessions");$("#s-srv").textContent=on.length+"/"+S.servers.length;
+  $("#s-bad").textContent=S.servers.filter(s=>known(s)&&!online(s)).length;
+  $("#s-evt").textContent=S.events?S.events.length:"—";
+  const c=loc.cert_status;$("#s-cert").textContent=c?(c.ready?"OK":"Issue"):"—";
+  $("#pod").textContent=loc.hostname?"Pod "+loc.hostname:"";
+}
+
+/* ---------- router ---------- */
+const V={dashboard:vDash,events:vEvents,sessions:vSes,desktops:vDesk,applications:vApps,machines:vMach,servers:vServers,settings:vSettings};
+window.addEventListener("hashchange",route);
+function route(){
+  if(!S.me)return;let v=location.hash.slice(1);if(!V[v]||(v==="settings"&&!admin()))v="dashboard";
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  S.view=v;S.q=S.goQ||"";S.exp=S.goExp;S.goQ="";S.goExp=null;S.sel=new Set();S.pairVisible=false;S.page=1;S.cfg=null;S.cfgBusy=false;S.setStats=false;
+  S.servers.length?render():$("#view").innerHTML='<p class="mu">Loading…</p>';
+  load(false);
+}
+function render(){summary();V[S.view]();wire()}
+function wire(){
+  const f=$("#flt");if(f)f.oninput=()=>{S.q=f.value;S.page=1;renderKeep();clearTimeout(S.ft);S.ft=setTimeout(()=>load(false),350)};
+  const r=$("#rf2");if(r)r.onclick=()=>S.view==="events"?loadEvents(true):S.view==="applications"?loadApps(true):refresh(true,true);
+  document.querySelectorAll("[data-k]").forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.k):S.sel.delete(c.dataset.k);render()});
+  document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{S.page+=+b.dataset.pg;render();load(false)});
+  const ps=$("#ps");if(ps)ps.onchange=()=>{S.ps=+ps.value;S.page=1;render();load(false)};
+}
+function needCfg(){
+  if(S.cfg||S.cfgBusy||!admin())return;S.cfgBusy=true;
+  api("/api/manage/config").then(c=>S.cfg=c).catch(e=>{S.cfg={};toast(e.message,true)}).finally(()=>{S.cfgBusy=false;if(S.view==="settings"||S.view==="servers")render()});
+}
+
+/* ---------- Dashboard ---------- */
+function vDash(){
+  const on=S.servers.filter(online),N=S.servers.length,sum=k=>on.reduce((a,s)=>a+(X(s)[k]||0),0),av=k=>on.length?sum(k)/on.length:0,mxv=k=>Math.max(0,...on.map(s=>X(s)[k]||0));
+  // 1) collect issues, then GROUP identical ones so 1000 servers do not mean 1000 rows
+  const iss=[],W=(s,c,m)=>iss.push([s,"w",c,m]);
+  S.servers.forEach(s=>{if(!known(s))return;const x=X(s);
+    if(x.offline){iss.push([s,"e","Server","Offline: "+(x.error||"cannot reach server")]);return}
+    const c=x.cert_status;
+    if(c){if(!c.ready)W(s,"Certificate",c.error||"Certificate not ready");else if(/auto/i.test(c.source||""))W(s,"Certificate","Untrusted certificate: self-signed");else if(c.expires_at&&new Date(c.expires_at)-Date.now()<30*864e5)W(s,"Certificate","Certificate expires within 30 days")}
+    if(!x.rdp_enabled)W(s,"Remote Desktop","Remote Desktop is disabled");else if(!x.nla_enabled)W(s,"Remote Desktop","NLA is disabled");
+    if(x.cpu_percent>=90)W(s,"Resources","CPU at or above 90%");if(x.memory_percent>=90)W(s,"Resources","Memory at or above 90%");if(x.disk_percent>=90)W(s,"Resources","Disk at or above 90%");
+  });
+  const G={};iss.forEach(([s,sev,cat,msg])=>{const k=sev+"|"+cat+"|"+msg;(G[k]=G[k]||{k,sev,cat,msg,list:[]}).list.push(s)});
+  const all=Object.values(G).sort((a,b)=>(a.sev==="e"?0:1)-(b.sev==="e"?0:1)||b.list.length-a.list.length);
+  const groups=S.hf==="all"?all:all.filter(g=>g.sev===S.hf);
+  const errSet=new Set(iss.filter(i=>i[1]==="e").map(i=>i[0].id)),warnSet=new Set(iss.filter(i=>i[1]==="w").map(i=>i[0].id));
+  const ld=S.servers.filter(known).length,nE=errSet.size,nW=warnSet.size,nOK=ld-nE-nW;
+  // 2) fleet donut (fixed size, any N)
+  let off=0;const seg=(n,c)=>{const l=N?n/N*87.96:0,h=`<circle cx="18" cy="18" r="14" fill="none" stroke="${c}" stroke-width="5.2" stroke-dasharray="${l.toFixed(2)} 88" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=l;return h};
+  // 3) distribution buckets instead of one bar per server
+  const hist=k=>{const b=[0,0,0,0,0];on.forEach(s=>b[Math.min(4,Math.floor(pct(X(s)[k])/20))]++);const m=Math.max(1,...b);
+    return b.map((n,i)=>`<div class="hs"><span>${i*20}–${i*20+20}%</span><div class="bar"><i class="${i>3?"h":i>2?"m":""}" style="width:${n/m*100}%"></i></div><b>${n}</b></div>`).join("")};
+  const top=(f,fmt,n=8)=>{const r=[...on].sort((a,b)=>f(b)-f(a)).slice(0,n).filter(s=>f(s)>0);const m=Math.max(1,...r.map(f));
+    return r.map(s=>`<div class="hs" style="grid-template-columns:110px 1fr 56px"><a href="#machines" data-m="${esc(s.id)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(nameOf(s))}">${esc(nameOf(s))}</a><div class="bar"><i style="width:${f(s)/m*100}%"></i></div><b>${fmt(f(s))}</b></div>`).join("")||'<span class="mu">Nothing to show</span>'};
+  const act=sum("active_sessions"),idl=sum("idle_sessions"),dis=sum("disconnected_sessions"),tot=Math.max(1,act+idl+dis);
+  const mu=sum("memory_used_mb"),mt=sum("memory_total_mb"),du=sum("disk_used_gb"),dt=sum("disk_total_gb");
+  const kp=(l,v,sub,p)=>`<div class="kpi"><small class="mu">${l}</small><b>${v}</b>${p==null?`<small>${sub}</small>`:bar(p,"")}${p==null?"":`<small>${sub}</small>`}</div>`;
+  $("#view").innerHTML=`<h1>Dashboard</h1>${ld<N?`<p class="mu">Loading server data… ${ld}/${N}</p>`:""}
+  <div class="kp">
+    ${kp("Servers online",on.length+" / "+N,nE?nE+" offline":"all reachable",null)}
+    ${kp("Active sessions",act,idl+" idle · "+dis+" disconnected",null)}
+    ${kp("CPU (avg / max)",pct(av("cpu_percent"))+"% / "+pct(mxv("cpu_percent"))+"%","",av("cpu_percent"))}
+    ${kp("Memory",mt?pct(mu/mt*100)+"%":"—",gb(mu)+" / "+gb(mt)+" GB",mt?mu/mt*100:0)}
+    ${kp("Disk",dt?pct(du/dt*100)+"%":"—",du+" / "+dt+" GB",dt?du/dt*100:0)}
+    ${kp("Issues",all.reduce((a,g)=>a+g.list.length,0),nE+" error · "+nW+" servers with warnings",null)}
+  </div>
+  <div class="g2">
+   <div class="card"><div class="ch"><span>System Health <span class="mu">· ${all.length} issue type${all.length===1?"":"s"}</span></span>
+     <span class="fl">${[["all","All"],["e","Errors"],["w","Warnings"]].map(([k,l])=>`<button class="hb ${S.hf===k?"on":""}" data-hf="${k}">${l}</button>`).join("")}</span></div>
+     <div class="sc">${groups.map(g=>`<details data-k="${esc(g.k)}" ${S.open.has(g.k)?"open":""}><summary><span>${st(g.sev,g.sev==="e"?"Error":"Warning")} <b style="font-weight:600">${esc(g.cat)}</b> — ${esc(g.msg)}</span><span class="mu">${g.list.length} server${g.list.length===1?"":"s"}</span></summary>
+       <div class="chips">${g.list.slice(0,60).map(s=>`<a href="#machines" class="chip" data-m="${esc(s.id)}">${esc(nameOf(s))}</a>`).join("")}${g.list.length>60?`<span class="mu">+${g.list.length-60} more, see Servers</span>`:""}</div></details>`).join("")||`<div class="mu" style="padding:18px;text-align:center">${st("o","No issues")}</div>`}</div></div>
+   <div class="card"><div class="ch"><span>Fleet status</span><span class="mu">${N} server${N===1?"":"s"}</span></div>
+     <div class="donut"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#e6e9ec" stroke-width="5.2"/>${seg(nOK,"#2e8b57")}${seg(nW,"#d68a00")}${seg(nE,"#d92b2b")}</svg></div>
+     <div class="lg"><span><i style="background:#2e8b57"></i>Healthy ${nOK}</span><span><i style="background:#d68a00"></i>Warning ${nW}</span><span><i style="background:#d92b2b"></i>Offline ${nE}</span></div></div>
+  </div>
+  <div class="g3b">
+   <div class="card"><div class="ch"><span>CPU load</span><span class="mu">servers per range</span></div>${hist("cpu_percent")}</div>
+   <div class="card"><div class="ch"><span>Memory usage</span><span class="mu">servers per range</span></div>${hist("memory_percent")}</div>
+   <div class="card"><div class="ch"><span>Disk usage</span><span class="mu">servers per range</span></div>${hist("disk_percent")}</div>
+  </div>
+  <div class="g2" style="grid-template-columns:1fr 1fr">
+   <div class="card"><div class="ch"><span>Total Sessions</span><span class="big" style="font-size:26px">${act+idl+dis}</span></div>
+     <div class="seg"><i style="width:${act/tot*100}%;background:#0079b8"></i><i style="width:${idl/tot*100}%;background:#14c9b2"></i><i style="width:${dis/tot*100}%;background:#f57c00"></i></div>
+     <div class="lg" style="justify-content:flex-start;margin-bottom:12px"><span><i style="background:#0079b8"></i>Active ${act}</span><span><i style="background:#14c9b2"></i>Idle ${idl}</span><span><i style="background:#f57c00"></i>Disconnected ${dis}</span></div>
+     <b style="font-weight:600;font-size:12px">Top servers by sessions</b>${top(s=>X(s).total_sessions||0,v=>v)}</div>
+   <div class="card"><div class="ch"><span>Busiest servers</span><span class="mu">top 8 by CPU</span></div>${top(s=>X(s).cpu_percent||0,v=>pct(v)+"%")}</div>
+  </div>`;
+  document.querySelectorAll("[data-hf]").forEach(b=>b.onclick=()=>{S.hf=b.dataset.hf;render()});
+  document.querySelectorAll("#view details[data-k]").forEach(d=>d.ontoggle=()=>{d.open?S.open.add(d.dataset.k):S.open.delete(d.dataset.k)});
+  document.querySelectorAll("[data-m]").forEach(a=>a.onclick=e=>{e.preventDefault();const sv=srv(a.dataset.m);S.goQ=sv?nameOf(sv):"";S.goExp=a.dataset.m;location.hash="#machines"});
+}
+
+/* ---------- Events ---------- */
+const localTime=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString()};
+const eventStyle=level=>/critical|error/i.test(level||"")?"e":/warning/i.test(level||"")?"w":"o";
+async function loadEvents(force=false){
+  if(S.eventsBusy||(!force&&S.events&&Date.now()-S.eventsAt<60000))return;
+  S.eventsBusy=true;S.eventsDone=0;const rows=[];S.events=rows;
+  await pool(S.servers,async s=>{
+    try{const d=await api("/api/manage/events?limit=30&node="+encodeURIComponent(s.id),{timeout:8000});(d.events||[]).forEach(e=>rows.push({...e,server:nameOf(s)}))}
+    catch(e){rows.push({server:nameOf(s),level:"Error",provider:"WebRDP Agent",event_id:"—",time_created:new Date().toISOString(),message:e.message})}
+    S.eventsDone++;later();
+  },4);
+  S.eventsAt=Date.now();S.eventsBusy=false;later();
+}
+function vEvents(){
+  if(!S.eventsBusy&&(!S.events||Date.now()-S.eventsAt>60000))loadEvents(true);
+  const all=(S.events||[]).filter(e=>match([e.server,e.level,e.provider,e.event_id,e.log_name,e.message].join(" "))).sort((a,b)=>new Date(b.time_created)-new Date(a.time_created)),rows=pageRows(all);
+  $("#view").innerHTML=`<h1>Events</h1><p class="mu">Recent Windows Application and System events from every connected server.</p>`+
+   tb(`<button class="hb" id="eload" ${S.eventsBusy?"disabled":""}>${S.eventsBusy?`Loading ${S.eventsDone}/${S.servers.length}…`:"Reload events"}</button>`)+
+   grid(`<th>Time</th><th>Severity</th><th>Server</th><th>Source</th><th>Event ID</th><th>Log</th><th>Message</th>`,rows.map(e=>`<tr><td>${esc(localTime(e.time_created))}</td><td>${st(eventStyle(e.level),e.level||"Information")}</td><td>${esc(e.server)}</td><td>${esc(e.provider||"—")}</td><td>${esc(e.event_id)}</td><td>${esc(e.log_name||"—")}</td><td style="white-space:normal;min-width:280px" title="${esc(e.message||"")}">${esc(e.message||"—")}</td></tr>`).join(""),all.length,true);
+  const b=$("#eload");if(b)b.onclick=()=>loadEvents(true);
+}
+
+/* ---------- Sessions ---------- */
+function allSes(){return S.servers.filter(online).flatMap(s=>(X(s).sessions_list||[]).map(q=>({...q,node:s.id,sname:nameOf(s)})))}
+function vSes(){
+  const all=allSes().filter(q=>match([q.username,q.sname,q.state,q.session_name].join(" "))),rows=pageRows(all);const a=admin()&&S.sel.size>0;
+  $("#view").innerHTML=`<h1>Sessions</h1>`+tb(`<button class="hb" id="sd" ${a?"":"disabled"}>Disconnect</button><button class="hb" id="sl" ${a?"":"disabled"}>Log Off</button>`)+
+   grid(`<th class="c"></th><th>User</th><th>Session</th><th>ID</th><th>Server</th><th>State</th>`,rows.map(q=>{const k=q.node+"|"+q.id;return `<tr class="${S.sel.has(k)?"sel":""}">${chk(k)}<td>${esc(q.domain&&q.domain!=="."?q.domain+"\\"+q.username:q.username)}</td><td>${esc(q.session_name)}</td><td>${q.id}</td><td>${esc(q.sname)}</td><td>${st(q.is_active?"o":"w",q.state)}</td></tr>`}).join(""),all.length,true);
+  $("#sd").onclick=()=>sesAct("disconnect");$("#sl").onclick=()=>sesAct("logoff");
+}
+async function sesAct(act){
+  const keys=[...S.sel];if(!keys.length)return;if(act==="logoff"&&!confirm("Log off "+keys.length+" session(s)? Unsaved work will be lost."))return;
+  for(const k of keys){const [n,i]=k.split("|");try{await api(`/api/manage/sessions/${i}/${act}?node=${encodeURIComponent(n)}`,{method:"POST"})}catch(e){toast(e.message,true)}}
+  S.sel=new Set();toast("Done");refresh(true);
+}
+
+/* ---------- Desktops ---------- */
+const savedUsers=()=>{try{return JSON.parse(localStorage.getItem(K.ru))||[]}catch{return[]}};
+const setSaved=a=>localStorage.setItem(K.ru,JSON.stringify(a));
+function vDesk(){
+  const all=filtered(),rows=pageRows(all);
+  $("#view").innerHTML=`<h1>Desktops</h1>
+  <p class="mu">Web RDP connects as the signed-in user: <b>${esc(fullUser(S.me))}</b>. If that account is unavailable on a remote server, the remote page will ask for another account.</p>`+
+   tb("")+grid(`<th>ID</th><th>Display Name</th><th>Type</th><th>Source</th><th>OS</th><th>Status</th><th>Sessions</th><th>Action</th>`,rows.map(s=>{const o=online(s),x=X(s);
+    return `<tr><td><b style="font-weight:500">${esc(s.id)}</b></td><td>${esc(nameOf(s))}${s.is_local?' <span class="tag">local</span>':""}</td><td>Windows RDP Desktop</td><td>${esc(x.ip_address||s.host_port)}</td><td title="${esc(osName(x))}">${esc(osName(x)||"—")}</td>
+    <td>${stCell(s,"Available")}</td><td>${o?x.active_sessions:"—"}</td><td><button class="hp" data-c="${esc(s.id)}" ${o?"":"disabled"}>Connect (Web RDP)</button> <button class="hb" data-f="${esc(s.id)}" ${o?"":"disabled"}>.rdp</button></td></tr>`}).join(""),all.length,true)+
+   `<p class="mu">For servers added from another machine, the signed-in account is tried first. If it is rejected there, that page asks for another user. The remote server must run this same version.</p>`;
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>connect(b.dataset.c,b));
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>dlRdp(b.dataset.f));
+}
+async function connect(id,btn){
+  const s=srv(id);btn.disabled=true;
+  const w=s.is_local?null:window.open("about:blank","_blank"); // open synchronously so popup blockers allow it
+  try{
+    if(!s.is_local&&!w)throw new Error("Popup blocked: allow popups for this site");
+    const d=await api("/api/manage/launch-token?node="+encodeURIComponent(s.id),{method:"POST"});
+    const tok=d.token,cred={username:(d.domain&&d.domain!=="."?d.domain+"\\":"")+d.username,password:d.password};
+    if(s.is_local){
+      let token;
+      if(tok)token=tok;
+      else{const r=await fetch("/jet/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cred)});if(!r.ok)throw new Error("Invalid username or password");token=(await r.json()).token}
+      sessionStorage.setItem("webrdp_auth",JSON.stringify({...cred,token}));window.open("/session.html","_blank");return;
+    }
+    // Remote server: route through this public gateway's /node/{id}/ reverse proxy.
+    const origin=location.origin;
+    const basePath=`${origin}/node/${encodeURIComponent(s.id)}`;
+    const onMsg=ev=>{if(ev.source!==w||ev.origin!==origin||!ev.data||ev.data.type!=="inet-ready")return;
+      removeEventListener("message",onMsg);w.postMessage({type:"inet-creds",...cred},origin)};
+    addEventListener("message",onMsg);setTimeout(()=>removeEventListener("message",onMsg),30000);
+    w.location.href=`${basePath}/manage/#connect`;
+  }catch(e){if(w)w.close();toast(e.message,true)}finally{btn.disabled=false}
+}
+async function dlRdp(id){
+  const s=srv(id),x=X(s),host=s.is_local?location.hostname:s.host_port.split(":")[0];
+  const user=fullUser(S.me);
+  try{
+    const r=await fetch("/api/rdp/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({host,port:x.rdp_port||3389,username:user})});
+    if(!r.ok)throw new Error("Could not create .rdp file");
+    const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=(nameOf(s).replace(/[^\w-]/g,"_")||"desktop")+".rdp";a.click();URL.revokeObjectURL(u);
+  }catch(e){toast(e.message,true)}
+}
+
+/* ---------- Applications ---------- */
+async function loadApps(force=false){
+  if(S.appsBusy||(!force&&S.apps&&Date.now()-S.appsAt<60000))return;
+  S.appsBusy=true;S.appsDone=0;const rows=[];S.apps=rows;
+  await pool(S.servers,async s=>{
+    try{const d=await api("/api/manage/applications?node="+encodeURIComponent(s.id),{timeout:8000});(d.applications||[]).forEach(a=>rows.push({...a,server:nameOf(s)}))}
+    catch(e){rows.push({server:nameOf(s),name:"Unable to read applications",version:"",publisher:"",installed_on:"",error:e.message})}
+    S.appsDone++;later();
+  },4);
+  S.appsAt=Date.now();S.appsBusy=false;later();
+}
+function vApps(){
+  if(!S.appsBusy&&(!S.apps||Date.now()-S.appsAt>60000))loadApps(true);
+  const all=(S.apps||[]).filter(a=>match([a.server,a.name,a.version,a.publisher,a.installed_on].join(" "))),rows=pageRows(all);
+  $("#view").innerHTML=`<h1>Applications</h1><p class="mu">Installed machine-wide applications from the Windows Uninstall registry on every connected server.</p>`+
+   tb(`<button class="hb" id="aload" ${S.appsBusy?"disabled":""}>${S.appsBusy?`Loading ${S.appsDone}/${S.servers.length}…`:"Reload applications"}</button>`)+
+   grid(`<th>Application</th><th>Version</th><th>Publisher</th><th>Installed on</th><th>Server</th>`,rows.map(a=>`<tr><td title="${esc(a.error||"")}">${esc(a.name)}</td><td>${esc(a.version||"—")}</td><td>${esc(a.publisher||"—")}</td><td>${esc(a.installed_on||"—")}</td><td>${esc(a.server)}</td></tr>`).join(""),all.length,true);
+  const b=$("#aload");if(b)b.onclick=()=>loadApps(true);
+}
+
+/* ---------- Machines ---------- */
+function vMach(){
+  const all=filtered(),rows=pageRows(all);
+  $("#view").innerHTML=`<h1>Machines</h1>`+tb("")+grid(`<th>Machine</th><th>Address</th><th>Status</th><th>CPU</th><th>Memory</th><th>Disk (C:)</th><th>Uptime</th><th>RDP</th><th>Sessions</th>`,rows.map(s=>{const x=X(s),o=online(s),open=S.exp===s.id;
+    let r=`<tr><td><a href="#machines" data-x="${esc(s.id)}">${esc(x.hostname||nameOf(s))}</a></td><td>${esc(s.host_port)}</td><td>${stCell(s)}</td>`+
+     (o?`<td>${bar(x.cpu_percent)}</td><td>${bar(x.memory_percent,gb(x.memory_used_mb)+"/"+gb(x.memory_total_mb)+" GB")}</td><td>${bar(x.disk_percent,x.disk_used_gb+"/"+x.disk_total_gb+" GB")}</td><td>${esc(x.uptime||"—")}</td><td>${x.rdp_enabled?x.rdp_port:"off"}${x.nla_enabled?" · NLA":""}</td><td>${x.active_sessions}/${x.total_sessions}</td>`:`<td colspan="6" class="mu">${known(s)?esc(x.error||""):"Loading…"}</td>`)+`</tr>`;
+    if(open&&o)r+=`<tr><td colspan="9" style="white-space:normal;background:#fafafa"><b>${esc(x.os_version||"")}</b> · IP ${esc(x.ip_address||"")}<br>${(x.sessions_list||[]).map(q=>`${esc(q.username||"Console")} (${esc(q.state)}, #${q.id})`).join(" · ")||"No sessions"}</td></tr>`;
+    return r}).join(""),all.length,true);
+  document.querySelectorAll("[data-x]").forEach(a=>a.onclick=e=>{e.preventDefault();S.exp=S.exp===a.dataset.x?null:a.dataset.x;render()});
+}
+
+/* ---------- Servers ---------- */
+function vServers(){
+  needCfg();const all=filtered(),rows=pageRows(all);const del=[...S.sel].filter(k=>k!=="local");
+  $("#view").innerHTML=`<h1>Servers</h1>`+tb(admin()?`<button class="hb" id="add">Add</button><button class="hb hd" id="rm" ${del.length?"":"disabled"}>Remove</button>`:"")+
+   grid(`<th class="c"></th><th>Name</th><th>Address</th><th>Status</th><th>OS</th><th>Version / Port</th><th>Certificate</th>`,rows.map(s=>{const x=X(s),o=online(s);
+    return `<tr class="${S.sel.has(s.id)?"sel":""}">${s.is_local?'<td class="c"></td>':chk(s.id)}<td>${esc(nameOf(s))}${s.is_local?' <span class="tag">local</span>':""}</td><td><code>${esc(s.host_port)}</code></td><td>${stCell(s,"Connected")}</td><td>${esc(x.os_version||"—")}</td><td>${o?"Web port "+x.web_port:"—"}</td><td>${o&&x.cert_status?st(x.cert_status.ready?"o":"w",x.cert_status.source||""):"—"}</td></tr>`}).join(""),all.length,true)+
+   (admin()?`<p class="mu">The pairing token is kept in <a href="#settings">Global Settings</a>.</p>`:"");
+  const a=$("#add");if(a)a.onclick=addServer;
+  const r=$("#rm");if(r)r.onclick=async()=>{if(!confirm("Remove "+del.length+" server(s) from this list?"))return;
+    for(const id of del){try{await api("/api/manage/nodes/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){toast(e.message,true)}}S.sel=new Set();toast("Removed");refresh(true)};
+}
+function addServer(){
+  const d=$("#dlg");d.innerHTML=`<form method="dialog"><h3>Add Server</h3>
+   <label>Name (optional)<input id="an" placeholder="e.g. WFH-02"></label>
+   <label>IP:Port where the app is deployed<input id="ah" placeholder="192.168.1.50:8443" required></label>
+   <label>Pair token of that server<input id="at" autocomplete="off" required></label>
+   <div class="acts"><button class="hb" value="x" formnovalidate>Cancel</button><button class="hp" id="ok" value="y">Add</button></div></form>`;d.showModal();
+  $("#ok").onclick=async ev=>{ev.preventDefault();
+    try{await api("/api/manage/nodes",{method:"POST",body:{name:$("#an").value.trim(),host_port:$("#ah").value.trim(),token:$("#at").value.trim()}});d.close();toast("Server added");refresh(true)}catch(e){toast(e.message,true)}};
+}
+
+/* ---------- Global Settings ---------- */
+function vSettings(){
+  needCfg();if(!S.cfg||!Object.keys(S.cfg).length){$("#view").innerHTML=`<h1>Global Settings</h1><p class="mu">Loading…</p>`;return}
+  const c=S.cfg,l=X({id:"local"}),cert=l.cert_status||{};
+  const rEn=l.rdp_enabled,rPort=l.rdp_port,rNla=l.nla_enabled,webEnabled=c.web_enabled!==false;
+  $("#view").innerHTML=`<h1>Global Settings</h1>
+  <form class="panel" id="fw"><h3>Web gateway</h3><div class="f2">
+    <label>Bind address<input id="wb" list="bl" value="${esc(c.web_bind)}"><datalist id="bl"><option value="0.0.0.0"><option value="127.0.0.1"></datalist></label>
+    <label>Port of this web console<input id="wp" type="number" min="1" max="65535" value="${c.web_port}"></label>
+    <label>Max web sessions<input id="wm" type="number" min="1" max="10000" value="${c.max_sessions}"></label>
+    <label>Connect token lifetime (minutes)<input id="wt" type="number" min="1" max="1440" value="${c.token_ttl_minutes}"></label></div>
+   <label style="margin-top:12px">IP allowlist (one CIDR per line, empty = allow all)<textarea id="wc" rows="3">${esc((c.allowed_cidrs||[]).join("\n"))}</textarea></label>
+   <p class="mu">Changing bind address or port restarts the listener and redirects you to the new port.</p><div class="tb" style="margin:12px 0 0"><button class="hp">Save</button><span class="sp"></span>${st(webEnabled?"o":"e",webEnabled?"WebRDP enabled":"WebRDP disabled")}<button type="button" class="${webEnabled?"hb hd":"hp"}" id="we">${webEnabled?"Disable WebRDP":"Enable WebRDP"}</button></div></form>
+
+  <div class="panel"><h3>Certificate (HTTPS)</h3>
+   <p>${st(cert.ready?"o":"e",cert.ready?"Ready":"Not ready")} ${esc(cert.source||"")}${cert.subject?`<br><small>Subject: ${esc(cert.subject)}</small>`:""}${cert.expires_at?`<br><small>Expires: ${esc(new Date(cert.expires_at).toLocaleString())}</small>`:""}${cert.fingerprint?`<br><small>SHA-256: <code>${esc(cert.fingerprint)}</code></small>`:""}${cert.error?`<br><span style="color:var(--bad)">${esc(cert.error)}</span>`:""}</p>
+   <form id="fc" class="f2"><label>Certificate (.crt / .pem)<input type="file" id="cf" accept=".crt,.pem" required></label><label>Private key (.key / .pem)<input type="file" id="kf" accept=".key,.pem" required></label>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="hp">Upload certificate</button><button type="button" class="hb" id="ac">Generate new self-signed certificate</button></div></form></div>
+
+  <div class="panel"><h3>Server pairing token</h3><p class="mu">Use this token only when pairing another server. It is masked by default.</p>
+   ${c.pair_token?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="flex:1" id="pt">${S.pairVisible?esc(c.pair_token):"••••••••••••••••"+esc(c.pair_token.slice(-4))}</code><button class="hb" id="pv">${S.pairVisible?"Hide":"Reveal"}</button><button class="hb" id="pc">Copy</button><button class="hb hd" id="pr">Regenerate</button></div>`:'<span class="mu">Loading…</span>'}</div>
+
+  <div class="panel"><h3>Remote Desktop (Windows)</h3><p>${st(rEn?"o":"e",rEn?"Remote Desktop enabled":"Remote Desktop disabled")}</p><div class="f2">
+    <label class="i"><input type="checkbox" id="rn" ${rNla?"checked":""}> Require NLA</label>
+    <label>RDP port<input id="rp2" type="number" min="1" max="65535" value="${rPort}"></label></div>
+   <div class="tb" style="margin:12px 0 0"><button class="hp" id="rs">Save RDP settings</button><button class="${rEn?"hb hd":"hp"}" id="re">${rEn?"Disable Remote Desktop":"Enable Remote Desktop"}</button><button class="hb" id="rr">Restart TermService</button></div></div>`;
+  $("#fw").onsubmit=async ev=>{ev.preventDefault();const oP=c.web_port,oB=c.web_bind;
+    const body={web_bind:$("#wb").value.trim(),web_port:+$("#wp").value,allowed_cidrs:$("#wc").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),max_sessions:+$("#wm").value,token_ttl_minutes:+$("#wt").value};
+    try{S.cfg=await api("/api/manage/config",{method:"PUT",body});toast("Saved");
+      if(body.web_port!==oP||body.web_bind!==oB){toast("Moving to port "+body.web_port+"…");setTimeout(()=>{location.href=`${location.protocol}//${location.hostname}:${body.web_port}/manage/#settings`},1500)}
+    }catch(e){toast(e.message,true)}};
+  $("#we").onclick=async()=>{const on=!webEnabled;if(!on&&!confirm("Disable browser-based WebRDP? Active web sessions will be disconnected. The management console remains available."))return;try{await api("/api/manage/web/"+(on?"enable":"disable"),{method:"POST"});S.cfg.web_enabled=on;toast("WebRDP "+(on?"enabled":"disabled"));refresh(true)}catch(e){toast(e.message,true)}};
+  $("#fc").onsubmit=async ev=>{ev.preventDefault();const f=$("#cf").files[0],k=$("#kf").files[0];if(!f||!k)return;const fd=new FormData();fd.append("certificate",f);fd.append("private_key",k);try{await api("/api/manage/certificate",{method:"POST",body:fd});toast("Certificate uploaded and applied");refresh(true)}catch(e){toast(e.message,true)}};
+  $("#ac").onclick=async()=>{if(!confirm("Replace the current certificate with a newly generated self-signed certificate?"))return;try{await api("/api/manage/certificate/generate",{method:"POST"});toast("New self-signed certificate generated");refresh(true)}catch(e){toast(e.message,true)}};
+  const pv=$("#pv");if(pv){pv.onclick=()=>{S.pairVisible=!S.pairVisible;render()};$("#pc").onclick=()=>navigator.clipboard.writeText(c.pair_token).then(()=>toast("Pairing token copied"),()=>toast("Copy failed",true));$("#pr").onclick=async()=>{if(!confirm("Regenerate the pairing token? Every server paired with this machine will need the new token."))return;try{S.cfg.pair_token=(await api("/api/manage/pair-token/rotate",{method:"POST"})).pair_token;S.pairVisible=false;render();toast("Pairing token regenerated")}catch(e){toast(e.message,true)}}}
+  $("#rs").onclick=async()=>{const port=+$("#rp2").value,nla=$("#rn").checked;try{await api("/api/manage/rdp/port",{method:"PUT",body:{port}});await api("/api/manage/rdp/nla",{method:"PUT",body:{enabled:nla}});toast("RDP settings saved. Restart TermService to apply a port change.");refresh(true)}catch(e){toast(e.message,true)}};
+  $("#re").onclick=async()=>{const on=!rEn;if(on){const d=$("#dlg");d.innerHTML=`<form method="dialog"><h3>Enable Remote Desktop</h3><p class="mu">This allows incoming Windows Remote Desktop connections. Type <code>ENABLE</code> to confirm.</p><label>Confirmation<input id="rdpc" autocomplete="off" required></label><div class="acts"><button class="hb" value="cancel">Cancel</button><button class="hp" id="rdpok" value="confirm">Enable Remote Desktop</button></div></form>`;d.showModal();$("#rdpok").onclick=async ev=>{ev.preventDefault();if($("#rdpc").value!=="ENABLE"){toast("Type ENABLE to confirm",true);return}try{await api("/api/manage/rdp/enable",{method:"POST"});d.close();toast("Remote Desktop enabled");refresh(true)}catch(e){toast(e.message,true)}};return}if(!confirm("Disable Remote Desktop? Existing RDP connections may be interrupted."))return;try{await api("/api/manage/rdp/disable",{method:"POST"});toast("Remote Desktop disabled");refresh(true)}catch(e){toast(e.message,true)}};
+  $("#rr").onclick=async()=>{if(!confirm("Restart TermService? Connected RDP sessions will drop."))return;try{await api("/api/manage/rdp/restart-service",{method:"POST"});toast("TermService restarted");refresh(true)}catch(e){toast(e.message,true)}};
+}
+function connectMode(){
+  $("#cn").hidden=false;const msg=$("#cmsg"),f=$("#cform"),er=$("#cerr");let started=false;
+  $("#cul").innerHTML=savedUsers().map(u=>`<option value="${esc(u)}">`).join("");
+  const ask=(u,m,bad)=>{msg.textContent=m;f.hidden=false;f.style.display="grid";er.hidden=!bad;er.textContent=bad?"Sign in failed. Check the username and password.":"";if(u)$("#cu").value=u;$("#cpw").value="";(u?$("#cpw"):$("#cu")).focus()};
+  async function go(u,p){
+    started=true;f.hidden=true;msg.textContent="Signing in as "+u+" …";
+    try{
+      const r=await fetch("../jet/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});
+      if(!r.ok)throw 0;const d=await r.json();
+      sessionStorage.setItem("webrdp_auth",JSON.stringify({username:u,password:p,token:d.token}));
+      if($("#crm").checked){const a=savedUsers().filter(x=>x!==u);a.unshift(u);setSaved(a.slice(0,20))}
+      location.replace("../session.html");
+    }catch{ask(u,"These credentials were not accepted on this server. Sign in with another user.",true)}
+  }
+  $("#cform-wrap").onsubmit=ev=>{ev.preventDefault();go($("#cu").value.trim(),$("#cpw").value)};
+  addEventListener("message",ev=>{if(ev.source!==window.opener||!ev.data||ev.data.type!=="inet-creds"||started)return;go(ev.data.username,ev.data.password)});
+  if(window.opener){window.opener.postMessage({type:"inet-ready"},"*");setTimeout(()=>{if(!started)ask("","Enter the account to sign in with.",false)},5000)}
+  else ask("","Enter the account to sign in with.",false);
+}
+location.hash.startsWith("#connect")?connectMode():boot();
+</script>
+</body>
+</html>

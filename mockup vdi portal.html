@@ -1,0 +1,2113 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMware Horizon® Console - Desktop Pools</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font: Metropolis (Official VMware Clarity Font) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/metropolis@4.5.12/index.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Metropolis', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #ffffff;
+            color: #313131;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Custom Thin Scrollbar matching Horizon Console */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Top Light Header */
+        .hz-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #d9d9d9;
+            height: 46px;
+        }
+
+        /* Dark Slate Sidebar (Exact match to screenshot) */
+        .hz-sidebar {
+            background-color: #323d47;
+            color: #d8e0e7;
+            width: 220px;
+        }
+        .hz-sidebar-summary {
+            background-color: #29323b;
+            border-bottom: 1px solid #414e5b;
+        }
+        .hz-nav-item {
+            transition: background-color 0.12s ease;
+            color: #cfd8e0;
+        }
+        .hz-nav-item:hover {
+            background-color: #3e4b57;
+            color: #ffffff;
+        }
+        .hz-nav-item.active {
+            background-color: #546270;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        /* Toolbar Buttons (Light outline style from screenshot) */
+        .hz-btn {
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            color: #333333;
+            border-radius: 3px;
+            font-size: 12px;
+            padding: 4px 11px;
+            transition: all 0.12s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .hz-btn:hover:not(:disabled) {
+            background-color: #f5f5f5;
+            border-color: #b3b3b3;
+        }
+        .hz-btn:disabled {
+            background-color: #fafafa;
+            border-color: #e5e5e5;
+            color: #b3b3b3;
+            cursor: not-allowed;
+        }
+
+        /* Datagrid Table */
+        .hz-table th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #d7d7d7;
+            font-weight: 600;
+            font-size: 12px;
+            color: #333333;
+            padding: 8px 12px;
+            white-space: nowrap;
+        }
+        .hz-table td {
+            border-bottom: 1px solid #ededed;
+            font-size: 12.5px;
+            padding: 7px 12px;
+            color: #333333;
+            white-space: nowrap;
+        }
+        .hz-table tr:hover td {
+            background-color: #f2f7fa;
+        }
+        .hz-table tr.selected td {
+            background-color: #e3f0f7;
+        }
+
+        /* Dropdown Menus */
+        .hz-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 2px;
+            background: #ffffff;
+            border: 1px solid #cccccc;
+            border-radius: 3px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+            min-width: 175px;
+            z-index: 40;
+            padding: 4px 0;
+        }
+        .hz-dropdown-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: #333333;
+        }
+        .hz-dropdown-item:hover:not(:disabled) {
+            background-color: #f2f7fa;
+            color: #0072a3;
+        }
+        .hz-dropdown-item:disabled {
+            color: #b3b3b3;
+            cursor: not-allowed;
+        }
+
+        /* Wizard Stepper (Clarity Vertical Stepper) */
+        .wizard-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            font-size: 12px;
+            color: #566573;
+            border-left: 3px solid transparent;
+        }
+        .wizard-step.active {
+            background-color: #e3f0f7;
+            color: #000000;
+            font-weight: 600;
+            border-left-color: #0072a3;
+        }
+        .wizard-step.completed {
+            color: #21333b;
+        }
+
+        /* Detail View Sub-Tabs */
+        .hz-subtab {
+            padding: 8px 14px;
+            font-size: 12.5px;
+            color: #566573;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .hz-subtab:hover {
+            color: #0072a3;
+        }
+        .hz-subtab.active {
+            color: #000000;
+            font-weight: 600;
+            border-bottom-color: #0072a3;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Top Global Header (White / Light Theme matching screenshot) -->
+    <header class="hz-header flex items-center justify-between px-3 shrink-0 z-20">
+        <!-- Left: VMware Horizon Logo -->
+        <div class="flex items-center space-x-2.5">
+            <button id="mobile-menu-btn" class="lg:hidden p-1 text-gray-600 hover:bg-gray-100 rounded">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('desktops')">
+                <!-- Classic Dark Grey VM Icon Box -->
+                <div class="w-7 h-6 bg-[#3d464d] rounded-[2px] flex items-center justify-center text-white font-bold text-[11px] tracking-tighter">
+                    VM
+                </div>
+                <span class="text-[15px] text-[#313131] tracking-tight">
+                    VMware Horizon<sup class="text-[9px] ml-0.5">®</sup>
+                </span>
+            </div>
+        </div>
+
+        <!-- Center: Pod Cluster Name -->
+        <div class="hidden md:block text-[12.5px] font-medium text-[#313131]">
+            Pod Cluster-H77-LAB6
+        </div>
+
+        <!-- Right: User Search Capsule + About + Help + Admin -->
+        <div class="flex items-center space-x-3 text-[12px] text-[#566573]">
+            <!-- Pill-shaped User Search -->
+            <div class="hidden sm:flex items-center border border-[#d0d0d0] rounded-full px-3 py-1 w-48 lg:w-56 bg-[#fafafa] focus-within:bg-white focus-within:border-[#0072a3]">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-gray-400 mr-2"></i>
+                <input type="text" placeholder="User Search" class="bg-transparent text-xs text-gray-700 placeholder-gray-400 focus:outline-none w-full">
+            </div>
+
+            <a href="#" onclick="showToast('VMware Horizon 8 Administration Console'); return false;" class="hover:text-black hidden sm:inline">About</a>
+            <button onclick="showToast('Horizon Help Documentation')" class="hover:text-black p-1" title="Help">
+                <span class="w-4 h-4 rounded-full bg-[#4a5560] text-white text-[10px] font-bold inline-flex items-center justify-center">?</span>
+            </button>
+
+            <div class="h-4 w-[1px] bg-gray-300"></div>
+
+            <!-- Role Switcher (Admin vs Read-Only Viewer) -->
+            <div class="relative">
+                <button onclick="toggleRoleMenu()" class="flex items-center space-x-1.5 cursor-pointer hover:text-black px-2 py-1 rounded hover:bg-gray-100 transition">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-gray-600"></i>
+                    <span id="current-username" class="text-[#313131]">administrator</span>
+                    <span id="readonly-badge" class="hidden text-[10px] bg-gray-200 text-gray-700 px-1.5 py-0.2 rounded font-medium">Read-only</span>
+                    <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                </button>
+                <div id="role-dropdown" class="hidden absolute right-0 mt-1 w-56 bg-white border border-[#d7d7d7] rounded-[3px] shadow-lg py-1 z-30 text-[12px]">
+                    <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-100">
+                        Switch Console Role
+                    </div>
+                    <button onclick="setConsoleRole('admin')" class="w-full text-left px-3 py-2 hover:bg-[#f2f7fa] flex items-center justify-between">
+                        <div>
+                            <div class="font-medium text-[#313131]">administrator</div>
+                            <div class="text-[11px] text-gray-500">Full Control (Administrators)</div>
+                        </div>
+                        <i data-lucide="check" id="check-admin" class="w-3.5 h-3.5 text-[#0072a3]"></i>
+                    </button>
+                    <button onclick="setConsoleRole('readonly')" class="w-full text-left px-3 py-2 hover:bg-[#f2f7fa] flex items-center justify-between">
+                        <div>
+                            <div class="font-medium text-[#313131]">viewer_ops</div>
+                            <div class="text-[11px] text-gray-500">Read-Only Administrator</div>
+                        </div>
+                        <i data-lucide="check" id="check-readonly" class="w-3.5 h-3.5 text-[#0072a3] hidden"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- /rdp Direct Login Link -->
+            <div class="relative">
+                <button onclick="showRDPPortal()" class="flex items-center space-x-1.5 cursor-pointer hover:text-black px-2 py-1 rounded hover:bg-gray-100 transition">
+                    <i data-lucide="server" class="w-3.5 h-3.5 text-gray-600"></i>
+                    <span>RDP Portal</span>
+                </button>
+                <div id="rdp-dropdown" class="hidden absolute right-0 mt-1 w-44 bg-white border border-[#d7d7d7] rounded-[3px] shadow-lg py-1 z-30 text-[12px]">
+                    <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-100">
+                        RDP Direct Login
+                    </div>
+                    <button onclick="connectRDPDirect('127.0.0.1')" class="w-full text-left px-3 py-2 hover:bg-[#f2f7fa] flex items-center justify-between">
+                        <div>
+                            <div class="font-medium text-[#313131]">Local Host</div>
+                            <div class="text-[11px] text-gray-500">Connect to this machine</div>
+                        </div>
+                        <i data-lucide="check" class="w-3 h-3 text-gray-500"></i>
+                    </button>
+                    <button onclick="connectRDPDirect('10.33.105.138')" class="w-full text-left px-3 py-2 hover:bg-[#f2f7fa] flex items-center justify-between">
+                        <div>
+                            <div class="font-medium text-[#313131]">Remote Host</div>
+                            <div class="text-[11px] text-gray-500">Connect to remote machine</div>
+                        </div>
+                        <i data-lucide="check" class="w-3 h-3 text-gray-500"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Body Container -->
+    <div class="flex flex-1 overflow-hidden relative">
+
+        <!-- Left Dark Slate Sidebar (Exact match to screenshot) -->
+        <aside id="sidebar" class="hz-sidebar flex flex-col shrink-0 overflow-y-auto z-10 transition-transform duration-200 -translate-x-full lg:translate-x-0 absolute lg:static h-full text-[12.5px]">
+            
+            <!-- Top Quick Status Widget -->
+            <div class="hz-sidebar-summary px-3 py-2 text-[11.5px]">
+                <div class="flex items-center justify-between text-gray-300 pb-1.5 mb-1.5 border-b border-[#3e4b57]">
+                    <div class="flex items-center space-x-1 cursor-pointer">
+                        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                        <span class="truncate">Updated 05/06/2020, 3:...</span>
+                    </div>
+                    <button onclick="refreshData()" title="Refresh Status" class="hover:text-white">
+                        <i data-lucide="refresh-cw" id="sidebar-refresh-icon" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <div class="space-y-1.5 text-[#d8e0e7]">
+                    <div class="flex justify-between items-center cursor-pointer hover:text-white" onclick="switchView('sessions')">
+                        <span>Sessions</span>
+                        <span id="summary-sessions">0</span>
+                    </div>
+                    <div class="flex justify-between items-center cursor-pointer hover:text-white" onclick="showToast('0 Problem vCenter VMs')">
+                        <span>Problem vCenter VMs</span>
+                        <span>0</span>
+                    </div>
+                    <div class="flex justify-between items-center cursor-pointer hover:text-white" onclick="showToast('0 Problem RDS Hosts')">
+                        <span>Problem RDS Hosts</span>
+                        <span>0</span>
+                    </div>
+                    <div class="flex justify-between items-center cursor-pointer hover:text-white" onclick="showToast('0 Recent Events')">
+                        <span>Events</span>
+                        <span>0</span>
+                    </div>
+                    <div class="flex justify-between items-center cursor-pointer hover:text-white" onclick="showToast('6 System Health components monitored')">
+                        <span>System Health</span>
+                        <span>6</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu Tree -->
+            <nav class="flex-1 py-1">
+                <!-- Monitor -->
+                <div>
+                    <button onclick="toggleSection('sec-monitor')" class="w-full flex items-center space-x-1.5 px-3 py-2 text-[#e2e8f0] hover:bg-[#3e4b57] text-left">
+                        <i data-lucide="chevron-down" id="chev-sec-monitor" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <span>Monitor</span>
+                    </button>
+                    <div id="sec-monitor" class="space-y-0.5">
+                        <a href="#" onclick="switchView('dashboard'); return false;" id="nav-dashboard" class="hz-nav-item block pl-8 pr-3 py-1.5">Dashboard</a>
+                        <a href="#" onclick="switchView('events'); return false;" id="nav-events" class="hz-nav-item block pl-8 pr-3 py-1.5">Events</a>
+                        <a href="#" onclick="switchView('sessions'); return false;" id="nav-sessions" class="hz-nav-item block pl-8 pr-3 py-1.5">Sessions</a>
+                        <a href="#" onclick="switchView('helpdesk'); return false;" id="nav-helpdesk" class="hz-nav-item block pl-8 pr-3 py-1.5">Help Desk</a>
+                    </div>
+                </div>
+
+                <!-- Users and Groups -->
+                <div class="mt-1">
+                    <a href="#" onclick="switchView('users'); return false;" id="nav-users" class="hz-nav-item block pl-7 pr-3 py-2">Users and Groups</a>
+                </div>
+
+                <!-- Inventory -->
+                <div class="mt-1">
+                    <button onclick="toggleSection('sec-inventory')" class="w-full flex items-center space-x-1.5 px-3 py-2 text-[#e2e8f0] hover:bg-[#3e4b57] text-left">
+                        <i data-lucide="chevron-down" id="chev-sec-inventory" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <span>Inventory</span>
+                    </button>
+                    <div id="sec-inventory" class="space-y-0.5">
+                        <a href="#" onclick="switchView('desktops'); return false;" id="nav-desktops" class="hz-nav-item active block pl-8 pr-3 py-1.5">Desktops</a>
+                        <a href="#" onclick="switchView('applications'); return false;" id="nav-applications" class="hz-nav-item block pl-8 pr-3 py-1.5">Applications</a>
+                        <a href="#" onclick="switchView('farms'); return false;" id="nav-farms" class="hz-nav-item block pl-8 pr-3 py-1.5">Farms</a>
+                        <a href="#" onclick="switchView('machines'); return false;" id="nav-machines" class="hz-nav-item block pl-8 pr-3 py-1.5">Machines</a>
+                        <a href="#" onclick="switchView('disks'); return false;" id="nav-disks" class="hz-nav-item block pl-8 pr-3 py-1.5">Persistent Disks</a>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="mt-1">
+                    <button onclick="toggleSection('sec-settings')" class="w-full flex items-center space-x-1.5 px-3 py-2 text-[#e2e8f0] hover:bg-[#3e4b57] text-left">
+                        <i data-lucide="chevron-right" id="chev-sec-settings" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <span>Settings</span>
+                    </button>
+                    <div id="sec-settings" class="hidden space-y-0.5">
+                        <a href="#" onclick="switchView('servers'); return false;" id="nav-servers" class="hz-nav-item block pl-8 pr-3 py-1.5">Servers</a>
+                        <a href="#" onclick="switchView('globalsettings'); return false;" id="nav-globalsettings" class="hz-nav-item block pl-8 pr-3 py-1.5">Global Settings</a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main White Content Area -->
+        <main class="flex-1 bg-white overflow-y-auto px-6 py-4 flex flex-col">
+
+            <!-- VIEW: DESKTOP POOLS (Default View matching screenshot) -->
+            <div id="view-desktops" class="flex-1 flex flex-col">
+                <!-- Page Title -->
+                <h1 class="text-[22px] font-normal text-[#313131] mb-4">Desktop Pools</h1>
+
+                <!-- Top Action Button Bar (Exact button layout & dropdowns from Horizon Console) -->
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <button id="btn-add" onclick="openAddWizard()" class="hz-btn">Add</button>
+                    <button id="btn-edit" disabled onclick="openEditModal()" class="hz-btn">Edit</button>
+                    <button id="btn-duplicate" disabled onclick="openDuplicateModal()" class="hz-btn">Duplicate</button>
+                    <button id="btn-delete" disabled onclick="openDeleteModal()" class="hz-btn">Delete</button>
+
+                    <!-- Entitlements Dropdown -->
+                    <div class="relative toolbar-dropdown-wrapper">
+                        <button id="btn-entitlements" disabled onclick="toggleToolbarDropdown('menu-entitlements', event)" class="hz-btn">
+                            <span>Entitlements</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                        </button>
+                        <div id="menu-entitlements" class="hz-dropdown-menu hidden">
+                            <button onclick="openEntitlementsModal('add')" class="hz-dropdown-item">Add entitlement</button>
+                            <button onclick="openEntitlementsModal('remove')" class="hz-dropdown-item">Remove entitlement</button>
+                        </div>
+                    </div>
+
+                    <!-- Status Dropdown -->
+                    <div class="relative toolbar-dropdown-wrapper">
+                        <button id="btn-status" disabled onclick="toggleToolbarDropdown('menu-status', event)" class="hz-btn">
+                            <span>Status</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                        </button>
+                        <div id="menu-status" class="hz-dropdown-menu hidden">
+                            <button onclick="updatePoolStatus('Disabled')" class="hz-dropdown-item">Disable</button>
+                            <button onclick="updatePoolStatus('Enabled')" class="hz-dropdown-item">Enable</button>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <button onclick="updateProvisioningStatus(false)" class="hz-dropdown-item">Disable provisioning</button>
+                            <button onclick="updateProvisioningStatus(true)" class="hz-dropdown-item">Enable provisioning</button>
+                        </div>
+                    </div>
+
+                    <!-- Access Group Dropdown -->
+                    <div class="relative toolbar-dropdown-wrapper">
+                        <button id="btn-access-group" disabled onclick="toggleToolbarDropdown('menu-access-group', event)" class="hz-btn">
+                            <span>Access Group</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                        </button>
+                        <div id="menu-access-group" class="hz-dropdown-menu hidden">
+                            <button onclick="openAccessGroupModal()" class="hz-dropdown-item">Change access group</button>
+                        </div>
+                    </div>
+
+                    <!-- View Unentitled Dropdown (Always enabled even in Read-Only!) -->
+                    <div class="relative toolbar-dropdown-wrapper">
+                        <button id="btn-view-unentitled" onclick="toggleToolbarDropdown('menu-view-unentitled', event)" class="hz-btn">
+                            <span>View Unentitled</span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                        </button>
+                        <div id="menu-view-unentitled" class="hz-dropdown-menu hidden">
+                            <button onclick="openUnentitledModal('machines')" class="hz-dropdown-item">View Unentitled Machines</button>
+                            <button onclick="openUnentitledModal('policies')" class="hz-dropdown-item">View Unentitled Policies</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Second Bar: Access Group Dropdown (Left) & Filter + Refresh + Export (Right) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center space-x-3 text-[12.5px] text-[#313131]">
+                        <span>Access Group</span>
+                        <select id="access-group-select" onchange="renderPools()" class="border border-[#cccccc] rounded-[3px] px-2.5 py-1 text-xs bg-white w-36 focus:outline-none focus:border-[#0072a3]">
+                            <option value="All">All</option>
+                            <option value="Root">Root (/)</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Engineering">Engineering</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <div class="flex items-center border border-[#cccccc] rounded-[3px] px-2.5 py-1 bg-white w-48 focus-within:border-[#0072a3]">
+                            <i data-lucide="filter" class="w-3.5 h-3.5 text-gray-400 mr-1.5"></i>
+                            <input type="text" id="filter-input" onkeyup="renderPools()" placeholder="Filter" class="text-xs focus:outline-none w-full">
+                        </div>
+                        <button onclick="refreshData()" class="p-1.5 text-gray-600 hover:text-black rounded hover:bg-gray-100" title="Refresh">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="exportPoolsCsv()" class="p-1.5 text-gray-600 hover:text-black rounded hover:bg-gray-100" title="Export CSV">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Datagrid Container with Border & Bottom Scrollbar -->
+                <div class="border border-[#d7d7d7] rounded-[2px] flex-1 flex flex-col justify-between overflow-hidden">
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse hz-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-9 text-center">
+                                        <input type="checkbox" id="select-all-cb" onclick="toggleSelectAll(this)" class="rounded-[2px] border-gray-400">
+                                    </th>
+                                    <th>ID</th>
+                                    <th>Display Name</th>
+                                    <th>Type</th>
+                                    <th>Source</th>
+                                    <th>User Assignment</th>
+                                    <th>vCenter Server</th>
+                                    <th>Entitled</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pools-tbody">
+                                <!-- Rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bottom Datagrid Footer -->
+                    <div class="bg-[#fafafa] border-t border-[#d7d7d7] px-3 py-1.5 flex items-center justify-between text-[11.5px] text-gray-600">
+                        <div id="selected-count-text" class="text-gray-500"></div>
+                        <span id="items-count-text">1 - 4 of 4 items</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: POOL DRILL-DOWN DETAILS (Opened when clicking a Pool ID link) -->
+            <div id="view-pool-detail" class="hidden flex-1 flex flex-col">
+                <!-- Breadcrumb -->
+                <div class="flex items-center space-x-1.5 text-xs text-[#0072a3] mb-2">
+                    <a href="#" onclick="switchView('desktops'); return false;" class="hover:underline">Desktop Pools</a>
+                    <span class="text-gray-400">/</span>
+                    <span id="detail-breadcrumb-id" class="text-gray-600">Pool_DVS</span>
+                </div>
+
+                <!-- Header & Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center space-x-2.5">
+                        <i data-lucide="monitor" class="w-6 h-6 text-[#0072a3]"></i>
+                        <h1 id="detail-title" class="text-[22px] font-normal text-[#313131]">Pool_DVS</h1>
+                        <span id="detail-status-badge" class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Enabled</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="detail-btn-edit" onclick="openEditModal(activeDetailPoolId)" class="hz-btn">Edit</button>
+                        <button id="detail-btn-duplicate" onclick="openDuplicateModal(activeDetailPoolId)" class="hz-btn">Duplicate</button>
+                        <button id="detail-btn-delete" onclick="openDeleteModal(activeDetailPoolId)" class="hz-btn">Delete</button>
+                        <div class="relative toolbar-dropdown-wrapper">
+                            <button id="detail-btn-maintain" onclick="toggleToolbarDropdown('menu-detail-maintain', event)" class="hz-btn">
+                                <span>Maintain</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 text-gray-500"></i>
+                            </button>
+                            <div id="menu-detail-maintain" class="hz-dropdown-menu hidden right-0 left-auto">
+                                <button onclick="openPushImageModal()" class="hz-dropdown-item">Schedule (Push Image)...</button>
+                                <button onclick="showToast('Recovering Instant Clone image...')" class="hz-dropdown-item">Recover</button>
+                            </div>
+                        </div>
+                        <button id="detail-btn-entitle" onclick="openEntitlementsModal('add', activeDetailPoolId)" class="hz-btn">Entitlements</button>
+                    </div>
+                </div>
+
+                <!-- Authentic Horizon Pool Detail Tabs -->
+                <div class="flex border-b border-[#d7d7d7] mb-4 overflow-x-auto">
+                    <div onclick="switchDetailTab('summary')" id="dtab-summary" class="hz-subtab active">Summary</div>
+                    <div onclick="switchDetailTab('machines')" id="dtab-machines" class="hz-subtab">Machines (3)</div>
+                    <div onclick="switchDetailTab('icdetails')" id="dtab-icdetails" class="hz-subtab">Machines (InstantClone Details)</div>
+                    <div onclick="switchDetailTab('sessions')" id="dtab-sessions" class="hz-subtab">Sessions (0)</div>
+                    <div onclick="switchDetailTab('entitlements')" id="dtab-entitlements" class="hz-subtab">Entitlements</div>
+                    <div onclick="switchDetailTab('policies')" id="dtab-policies" class="hz-subtab">Policies</div>
+                    <div onclick="switchDetailTab('tasks')" id="dtab-tasks" class="hz-subtab">Tasks</div>
+                </div>
+
+                <!-- Detail Tab Content -->
+                <div id="detail-tab-content" class="flex-1 overflow-y-auto"></div>
+            </div>
+
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="hidden space-y-4 pb-6">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-[22px] font-normal text-[#313131]">Dashboard</h1>
+                </div>
+
+                <!-- Top Row: System Health (Left 2/3) & Workload Donut (Right 1/3) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    
+                    <!-- Card 1: System Health -->
+                    <div class="lg:col-span-2 border border-[#d7d7d7] rounded-[3px] bg-white flex flex-col justify-between shadow-2xs">
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[14px] font-normal text-[#313131]">System Health</span>
+                                <span class="text-[11.5px] text-gray-500">1 Issue</span>
+                            </div>
+
+                            <!-- Accordion Tree Table matching screenshot -->
+                            <div class="border border-[#d7d7d7] rounded-[2px] text-xs divide-y divide-[#ededed]">
+                                <!-- Connection Servers Group -->
+                                <div>
+                                    <div onclick="toggleDashHealthGroup('hg-conn')" class="bg-[#fafafa] px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-gray-100">
+                                        <div class="flex items-center space-x-1.5 font-medium text-[#313131]">
+                                            <i data-lucide="chevron-down" id="chev-hg-conn" class="w-3.5 h-3.5 text-gray-500"></i>
+                                            <span>Connection Servers</span>
+                                        </div>
+                                        <span class="text-[11px] text-gray-500">1 Issue</span>
+                                    </div>
+                                    <div id="hg-conn" class="divide-y divide-[#f2f2f2]">
+                                        <div class="px-8 py-2 flex items-center gap-4 hover:bg-[#f2f7fa]">
+                                            <span class="w-36 font-normal text-[#313131] truncate">hz-conn-01.corp.local</span>
+                                            <span class="flex items-center space-x-1 text-amber-600 shrink-0">
+                                                <span class="w-3.5 h-3.5 rounded-full bg-amber-500 text-white text-[9px] font-bold inline-flex items-center justify-center">!</span>
+                                                <span>Warning</span>
+                                            </span>
+                                            <span class="text-gray-600 truncate">Untrusted Certificate: A self-signed certificate is installed on...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- vCenter Servers Group -->
+                                <div>
+                                    <div onclick="toggleDashHealthGroup('hg-vc')" class="bg-[#fafafa] px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-gray-100">
+                                        <div class="flex items-center space-x-1.5 font-medium text-[#313131]">
+                                            <i data-lucide="chevron-down" id="chev-hg-vc" class="w-3.5 h-3.5 text-gray-500"></i>
+                                            <span>vCenter Servers</span>
+                                        </div>
+                                        <span class="text-[11px] text-gray-500">0 Issues</span>
+                                    </div>
+                                    <div id="hg-vc" class="divide-y divide-[#f2f2f2]">
+                                        <div class="px-8 py-2 flex items-center gap-4 hover:bg-[#f2f7fa]">
+                                            <span class="w-36 font-normal text-[#313131] truncate">10.33.105.138</span>
+                                            <span class="flex items-center space-x-1 text-emerald-700 shrink-0">
+                                                <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold inline-flex items-center justify-center">✓</span>
+                                                <span>OK</span>
+                                            </span>
+                                            <span class="text-gray-600 truncate">Connected and certificate verified</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Farm Group (Collapsed by default like screenshot) -->
+                                <div>
+                                    <div onclick="toggleDashHealthGroup('hg-farm')" class="bg-[#fafafa] px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-gray-100">
+                                        <div class="flex items-center space-x-1.5 font-medium text-[#313131]">
+                                            <i data-lucide="chevron-right" id="chev-hg-farm" class="w-3.5 h-3.5 text-gray-500"></i>
+                                            <span>Farm</span>
+                                        </div>
+                                        <span class="text-[11px] text-gray-500">0 Issues</span>
+                                    </div>
+                                    <div id="hg-farm" class="hidden divide-y divide-[#f2f2f2]">
+                                        <div class="px-8 py-2 flex items-center gap-4 hover:bg-[#f2f7fa]">
+                                            <span class="w-36 font-normal text-[#313131] truncate">Farm-RDSH-01</span>
+                                            <span class="flex items-center space-x-1 text-emerald-700 shrink-0">
+                                                <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold inline-flex items-center justify-center">✓</span>
+                                                <span>OK</span>
+                                            </span>
+                                            <span class="text-gray-600 truncate">2 RDS Hosts available</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="px-4 py-2.5 border-t border-[#ededed] flex items-center justify-between text-[11px]">
+                            <button onclick="switchView('servers')" class="text-[#0072a3] font-semibold tracking-wider uppercase hover:underline">VIEW</button>
+                            <span class="text-gray-400">Updated 05/06/2020, 3:14 PM</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Workload (Donut Chart) -->
+                    <div class="border border-[#d7d7d7] rounded-[3px] bg-white flex flex-col justify-between shadow-2xs">
+                        <div class="p-4 flex flex-col flex-1">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[14px] font-normal text-[#313131]">Workload</span>
+                            </div>
+
+                            <!-- SVG Donut Chart (Used Space vs Free Space in GB) -->
+                            <div class="flex-1 flex flex-col items-center justify-center py-2">
+                                <div class="relative w-36 h-36 flex items-center justify-center" title="Used Space: 780 GB (78%) | Free Space: 220 GB (22%)">
+                                    <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                                        <!-- Free Space (Teal #14c9b2) -->
+                                        <circle cx="18" cy="18" r="14" fill="transparent" stroke="#14c9b2" stroke-width="5.2"></circle>
+                                        <!-- Used Space (Deep Navy #1a2b7a - 78%) -->
+                                        <circle cx="18" cy="18" r="14" fill="transparent" stroke="#1a2b7a" stroke-width="5.2" stroke-dasharray="68.6 88" stroke-dashoffset="0"></circle>
+                                    </svg>
+                                </div>
+
+                                <!-- Legend -->
+                                <div class="flex items-center justify-center space-x-4 mt-4 text-[11px] text-gray-600">
+                                    <div class="flex items-center space-x-1.5">
+                                        <span class="w-2.5 h-2.5 bg-[#1a2b7a] inline-block"></span>
+                                        <span>Used Space (GB)</span>
+                                    </div>
+                                    <div class="flex items-center space-x-1.5">
+                                        <span class="w-2.5 h-2.5 bg-[#14c9b2] inline-block"></span>
+                                        <span>Free Space (GB)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="px-4 py-2.5 border-t border-[#ededed] flex items-center justify-between text-[11px]">
+                            <button onclick="switchView('desktops')" class="text-[#0072a3] font-semibold tracking-wider uppercase hover:underline">VIEW</button>
+                            <span class="text-gray-400">Updated 05/06/2020, 3:14 PM</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Row: Total Sessions Bar Chart -->
+                <div class="border border-[#d7d7d7] rounded-[3px] bg-white p-4 shadow-2xs">
+                    <div class="flex items-center space-x-1.5 mb-4">
+                        <span class="text-[14px] font-normal text-[#313131]">Total Sessions</span>
+                        <span class="w-3.5 h-3.5 rounded-full border border-gray-400 text-gray-500 text-[9px] inline-flex items-center justify-center" title="Real-time breakdown of Active, Idle, and Disconnected sessions across VDI and RDSH">i</span>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row items-center gap-6 py-2">
+                        <!-- Left Big Number -->
+                        <div class="w-40 text-center shrink-0">
+                            <div id="dash-total-sessions-num" class="text-[38px] font-light text-[#313131] leading-none">0</div>
+                            <div class="text-xs text-gray-500 mt-1.5">Sessions</div>
+                        </div>
+
+                        <!-- Right Grouped Bar Chart (VDI Desktops, RDSH Desktops, RDSH Applications) -->
+                        <div class="flex-1 w-full">
+                            <div class="flex items-end">
+                                <!-- Y-Axis Label -->
+                                <div class="text-[10px] text-gray-500 -rotate-90 whitespace-nowrap mb-12 -mr-2">No. of Sessions</div>
+                                <!-- Y-Axis Ticks -->
+                                <div class="flex flex-col justify-between h-32 text-[10px] text-gray-400 pr-2 pb-5 text-right">
+                                    <span>2</span>
+                                    <span>1</span>
+                                    <span>0</span>
+                                </div>
+                                <!-- Chart Plot Area -->
+                                <div class="flex-1 flex flex-col">
+                                    <div class="h-28 border-b border-gray-300 relative flex flex-col justify-between">
+                                        <div class="border-t border-gray-100 w-full"></div>
+                                        <div class="border-t border-gray-100 w-full"></div>
+                                        <div></div>
+
+                                        <!-- 3 Category Bar Groups (Baseline 2px bars when 0 sessions, exact Clarity palette) -->
+                                        <div class="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-6 px-6 items-end">
+                                            <!-- VDI Desktops -->
+                                            <div class="flex items-end justify-center space-x-1" title="VDI Desktops: 0 Active, 0 Idle, 0 Disconnected">
+                                                <div class="w-7 h-[3px] bg-[#0079b8]"></div>
+                                                <div class="w-7 h-[3px] bg-[#14c9b2]"></div>
+                                                <div class="w-7 h-[3px] bg-[#f57c00]"></div>
+                                            </div>
+                                            <!-- RDSH Desktops -->
+                                            <div class="flex items-end justify-center space-x-1" title="RDSH Desktops: 0 Active, 0 Idle, 0 Disconnected">
+                                                <div class="w-7 h-[3px] bg-[#0079b8]"></div>
+                                                <div class="w-7 h-[3px] bg-[#14c9b2]"></div>
+                                                <div class="w-7 h-[3px] bg-[#f57c00]"></div>
+                                            </div>
+                                            <!-- RDSH Applications -->
+                                            <div class="flex items-end justify-center space-x-1" title="RDSH Applications: 0 Active, 0 Idle, 0 Disconnected">
+                                                <div class="w-7 h-[3px] bg-[#0079b8]"></div>
+                                                <div class="w-7 h-[3px] bg-[#14c9b2]"></div>
+                                                <div class="w-7 h-[3px] bg-[#f57c00]"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- X-Axis Labels -->
+                                    <div class="grid grid-cols-3 gap-6 px-6 pt-1.5 text-center text-[11px] text-gray-600">
+                                        <span>VDI Desktops</span>
+                                        <span>RDSH Desktops</span>
+                                        <span>RDSH Applications</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Legend -->
+                            <div class="flex items-center justify-center space-x-5 mt-4 text-[11px] text-gray-600">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-2.5 h-2.5 bg-[#0079b8] inline-block"></span>
+                                    <span>Active</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-2.5 h-2.5 bg-[#14c9b2] inline-block"></span>
+                                    <span>Idle</span>
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="w-2.5 h-2.5 bg-[#f57c00] inline-block"></span>
+                                    <span>Disconnected</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: GENERIC INVENTORY / MONITOR VIEWS (Applications, Farms, Machines, Disks, Events, Help Desk, Users, Servers, Global Settings) -->
+            <div id="view-generic" class="hidden flex-1 flex flex-col">
+                <h1 id="generic-view-title" class="text-[22px] font-normal text-[#313131] mb-4">View</h1>
+                <div id="generic-view-toolbar" class="flex flex-wrap items-center gap-2 mb-4"></div>
+                <div id="generic-view-body" class="border border-[#d7d7d7] rounded-[2px] flex-1 overflow-auto bg-white"></div>
+            </div>
+
+            <!-- VIEW: SESSIONS -->
+            <div id="view-sessions" class="hidden space-y-4">
+                <h1 class="text-[22px] font-normal text-[#313131]">Sessions</h1>
+                <div class="flex items-center gap-2">
+                    <button disabled class="hz-btn">Disconnect</button>
+                    <button disabled class="hz-btn">Log Off</button>
+                    <button disabled class="hz-btn">Reset VM</button>
+                    <button disabled class="hz-btn">Send Message</button>
+                </div>
+                <div class="border border-[#d7d7d7] rounded-[2px] p-8 text-center text-xs text-gray-500">
+                    No active user sessions in Pod Cluster-H77-LAB6.
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- AUTHENTIC HORIZON CONSOLE MODALS & WIZARDS                            -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. MULTI-STEP ADD DESKTOP POOL WIZARD (Exact Horizon 8 Steps) -->
+    <div id="add-wizard-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-4xl border border-[#d7d7d7] flex flex-col max-h-[90vh]">
+            <!-- Wizard Header -->
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between shrink-0">
+                <h3 class="text-[17px] font-normal text-[#313131]">Add Desktop Pool</h3>
+                <button onclick="closeModal('add-wizard-modal')" class="text-gray-400 hover:text-black">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Wizard Body: Left Stepper + Right Form -->
+            <div class="flex flex-1 overflow-hidden">
+                <!-- Left Stepper -->
+                <div id="wizard-stepper" class="w-56 bg-[#fafafa] border-r border-gray-200 py-3 overflow-y-auto shrink-0 hidden sm:block">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Right Step Content -->
+                <div class="flex-1 p-6 overflow-y-auto text-xs space-y-4">
+                    <div id="wizard-step-container"></div>
+                </div>
+            </div>
+
+            <!-- Wizard Footer -->
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex items-center justify-between shrink-0">
+                <div class="text-[11px] text-gray-500" id="wizard-step-indicator">Step 1 of 7</div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="closeModal('add-wizard-modal')" class="hz-btn">Cancel</button>
+                    <button id="wiz-btn-back" onclick="prevWizardStep()" class="hz-btn" disabled>Back</button>
+                    <button id="wiz-btn-next" onclick="nextWizardStep()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. EDIT DESKTOP POOL MULTI-TAB MODAL -->
+    <div id="edit-pool-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-2xl border border-[#d7d7d7] flex flex-col max-h-[88vh]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-[17px] font-normal text-[#313131]">Edit <span id="edit-modal-pool-title" class="font-medium">Pool_DVS</span></h3>
+                <button onclick="closeModal('edit-pool-modal')" class="text-gray-400 hover:text-black">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <!-- Authentic Edit Tabs -->
+            <div class="flex border-b border-gray-200 px-4 bg-[#fafafa] overflow-x-auto">
+                <button onclick="switchEditTab('general')" id="etab-general" class="hz-subtab active">General</button>
+                <button onclick="switchEditTab('provisioning')" id="etab-provisioning" class="hz-subtab">Provisioning Settings</button>
+                <button onclick="switchEditTab('vcenter')" id="etab-vcenter" class="hz-subtab">vCenter Settings</button>
+                <button onclick="switchEditTab('poolsettings')" id="etab-poolsettings" class="hz-subtab">Desktop Pool Settings</button>
+                <button onclick="switchEditTab('display')" id="etab-display" class="hz-subtab">Remote Display Settings</button>
+            </div>
+            <div id="edit-tab-body" class="p-5 overflow-y-auto flex-1 text-xs space-y-4"></div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('edit-pool-modal')" class="hz-btn">Cancel</button>
+                <button onclick="saveEditPool()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ENTITLEMENTS MODAL (Add / Remove AD Users & Groups) -->
+    <div id="entitlements-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-xl border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 id="entitle-modal-title" class="text-[17px] font-normal text-[#313131]">Add Entitlements</h3>
+                <button onclick="closeModal('entitlements-modal')" class="text-gray-400 hover:text-black">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 text-xs space-y-3">
+                <div class="flex items-center space-x-2">
+                    <select class="border border-gray-300 rounded-[2px] px-2 py-1.5 bg-white">
+                        <option>corp.local (CORP)</option>
+                    </select>
+                    <input type="text" id="ad-search-input" placeholder="Find user or group (e.g., Domain Users, VDI-Users)" class="flex-1 border border-gray-300 rounded-[2px] px-2.5 py-1.5 focus:outline-none focus:border-[#0072a3]">
+                    <button onclick="searchAdPrincipals()" class="hz-btn">Find</button>
+                </div>
+                <div class="border border-gray-300 rounded-[2px] max-h-48 overflow-y-auto">
+                    <table class="w-full text-left hz-table">
+                        <thead>
+                            <tr>
+                                <th class="w-8"></th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Domain</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ad-principals-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('entitlements-modal')" class="hz-btn">Cancel</button>
+                <button onclick="applyEntitlements()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DUPLICATE POOL MODAL -->
+    <div id="duplicate-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-md border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-[17px] font-normal text-[#313131]">Duplicate Desktop Pool</h3>
+                <button onclick="closeModal('duplicate-modal')" class="text-gray-400 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 text-xs space-y-3">
+                <p class="text-gray-600">Enter a unique ID and Naming Pattern for the duplicated Automated Instant Clone pool.</p>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">New Pool ID *</label>
+                    <input type="text" id="dup-pool-id" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 focus:outline-none focus:border-[#0072a3]">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Display Name</label>
+                    <input type="text" id="dup-pool-name" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 focus:outline-none focus:border-[#0072a3]">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Naming Pattern *</label>
+                    <input type="text" id="dup-pool-pattern" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 focus:outline-none focus:border-[#0072a3]">
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('duplicate-modal')" class="hz-btn">Cancel</button>
+                <button onclick="confirmDuplicatePool()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">Duplicate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. DELETE CONFIRMATION MODAL -->
+    <div id="delete-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-md border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-[17px] font-normal text-[#313131]">Delete Desktop Pools</h3>
+                <button onclick="closeModal('delete-modal')" class="text-gray-400 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 text-xs space-y-3">
+                <div class="flex items-start space-x-3">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-500 shrink-0"></i>
+                    <div>
+                        <p class="font-semibold text-gray-800">Are you sure you want to delete the selected desktop pool(s)?</p>
+                        <p id="delete-pool-names" class="text-gray-600 mt-1"></p>
+                        <label class="flex items-center space-x-2 mt-3 text-gray-700">
+                            <input type="checkbox" checked class="accent-[#0072a3]">
+                            <span>Delete virtual machines from disk in vCenter Server</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('delete-modal')" class="hz-btn">Cancel</button>
+                <button onclick="confirmDeletePools()" class="bg-[#d92b2b] hover:bg-[#b82222] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. CHANGE ACCESS GROUP MODAL -->
+    <div id="access-group-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-sm border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-[17px] font-normal text-[#313131]">Change Access Group</h3>
+                <button onclick="closeModal('access-group-modal')" class="text-gray-400 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 text-xs space-y-3">
+                <label class="block font-semibold text-gray-700">Target Access Group</label>
+                <select id="target-access-group" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                    <option value="Root">Root (/)</option>
+                    <option value="Finance">Finance (/Finance)</option>
+                    <option value="Engineering">Engineering (/Engineering)</option>
+                </select>
+            </div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('access-group-modal')" class="hz-btn">Cancel</button>
+                <button onclick="confirmChangeAccessGroup()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. VIEW UNENTITLED MODAL (Works for both Admin and Read-Only!) -->
+    <div id="unentitled-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-2xl border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 id="unentitled-modal-title" class="text-[17px] font-normal text-[#313131]">Unentitled Machines</h3>
+                <button onclick="closeModal('unentitled-modal')" class="text-gray-400 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="unentitled-modal-body" class="p-5 text-xs"></div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end">
+                <button onclick="closeModal('unentitled-modal')" class="hz-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. PUSH IMAGE (SCHEDULE MAINTENANCE) MODAL -->
+    <div id="push-image-modal" class="fixed inset-0 bg-black/45 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[3px] shadow-2xl w-full max-w-lg border border-[#d7d7d7]">
+            <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+                <h3 class="text-[17px] font-normal text-[#313131]">Schedule Push Image</h3>
+                <button onclick="closeModal('push-image-modal')" class="text-gray-400 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 text-xs space-y-3">
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Golden Image VM</label>
+                    <input type="text" value="Win11-23H2-GoldenMaster" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Select New Snapshot</label>
+                    <select id="push-snapshot-select" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                        <option value="Snap_2026_11_PatchTuesday">Snap_2026_11_PatchTuesday (Latest)</option>
+                        <option value="Snap_2026_10_Baseline">Snap_2026_10_Baseline</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">When to apply image</label>
+                    <select class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                        <option>Wait for users to log off</option>
+                        <option>Force users to log off immediately</option>
+                    </select>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-[#fafafa] border-t border-gray-200 flex justify-end space-x-2">
+                <button onclick="closeModal('push-image-modal')" class="hz-btn">Cancel</button>
+                <button onclick="confirmPushImage()" class="bg-[#0072a3] hover:bg-[#005a82] text-white text-xs px-4 py-1.5 rounded-[3px] font-medium">Finish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-[#323d47] text-white text-xs px-4 py-2.5 rounded-[3px] shadow-lg border-l-4 border-[#0091da] transform translate-y-16 opacity-0 transition-all duration-200 z-50">
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+        // Exact Desktop Pools data matching the screenshot + full configuration metadata
+        let pools = [
+            {
+                id: 'Pool_DVS',
+                displayName: 'Pool_DVS',
+                type: 'Automated Desktop Pool',
+                source: 'vCenter (Instant clone)',
+                assignment: 'Dedicated Assignment',
+                vcenter: '10.33.105.138',
+                entitled: 0,
+                entitledPrincipals: [],
+                warning: true,
+                warningMsg: 'No users or groups are entitled to this desktop pool.',
+                status: 'Enabled',
+                provisioning: true,
+                accessGroup: 'Root',
+                namingPattern: 'VDI-DVS-{n:fixed=2}',
+                maxMachines: 10,
+                spareMachines: 2,
+                goldenImage: 'Win10-1909-Master',
+                snapshot: 'Base_Image_v1',
+                protocol: 'VMware Blast',
+                htmlAccess: true
+            },
+            {
+                id: 'Pool_NSX',
+                displayName: 'Pool_NSX',
+                type: 'Automated Desktop Pool',
+                source: 'vCenter (Instant clone)',
+                assignment: 'Dedicated Assignment',
+                vcenter: '10.33.105.138',
+                entitled: 0,
+                entitledPrincipals: [],
+                warning: true,
+                warningMsg: 'No users or groups are entitled to this desktop pool.',
+                status: 'Enabled',
+                provisioning: true,
+                accessGroup: 'Root',
+                namingPattern: 'VDI-NSX-{n:fixed=2}',
+                maxMachines: 5,
+                spareMachines: 1,
+                goldenImage: 'Win10-1909-Master',
+                snapshot: 'NSX_MicroSeg_v1',
+                protocol: 'VMware Blast',
+                htmlAccess: true
+            },
+            {
+                id: 'Pool_Standard',
+                displayName: 'Pool_Standard',
+                type: 'Automated Desktop Pool',
+                source: 'vCenter (Instant clone)',
+                assignment: 'Dedicated Assignment',
+                vcenter: '10.33.105.138',
+                entitled: 0,
+                entitledPrincipals: [],
+                warning: true,
+                warningMsg: 'No users or groups are entitled to this desktop pool.',
+                status: 'Enabled',
+                provisioning: true,
+                accessGroup: 'Root',
+                namingPattern: 'VDI-STD-{n:fixed=2}',
+                maxMachines: 20,
+                spareMachines: 4,
+                goldenImage: 'Win10-1909-Master',
+                snapshot: 'Base_Image_v1',
+                protocol: 'VMware Blast',
+                htmlAccess: true
+            },
+            {
+                id: 'testsys',
+                displayName: 'testsys',
+                type: 'Automated Desktop Pool',
+                source: 'vCenter (Instant clone)',
+                assignment: 'Dedicated Assignment',
+                vcenter: '10.33.105.138',
+                entitled: 0,
+                entitledPrincipals: [],
+                warning: true,
+                warningMsg: 'No users or groups are entitled to this desktop pool.',
+                status: 'Enabled',
+                provisioning: true,
+                accessGroup: 'Root',
+                namingPattern: 'TEST-{n:fixed=2}',
+                maxMachines: 2,
+                spareMachines: 1,
+                goldenImage: 'Win10-1909-Master',
+                snapshot: 'Test_Build_04',
+                protocol: 'PCoIP',
+                htmlAccess: false
+            }
+        ];
+
+        const adDirectory = [
+            { name: 'CORP\\Domain Users', type: 'Group', domain: 'corp.local' },
+            { name: 'CORP\\VDI-Standard-Users', type: 'Group', domain: 'corp.local' },
+            { name: 'CORP\\VDI-Finance-Team', type: 'Group', domain: 'corp.local' },
+            { name: 'CORP\\somchai.p', type: 'User', domain: 'corp.local' },
+            { name: 'CORP\\administrator', type: 'User', domain: 'corp.local' }
+        ];
+
+        let selectedIds = new Set();
+        let currentRole = 'readonly'; // Default to Read-only Viewer
+        let activeDetailPoolId = 'Pool_DVS';
+        let activeDetailTab = 'summary';
+        let targetModalPoolId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setConsoleRole('readonly');
+            renderPools();
+
+            // Close toolbar dropdowns on outside click
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.toolbar-dropdown-wrapper')) {
+                    document.querySelectorAll('.hz-dropdown-menu').forEach(m => m.classList.add('hidden'));
+                }
+            });
+        });
+
+        function toggleToolbarDropdown(menuId, event) {
+            event.stopPropagation();
+            const menu = document.getElementById(menuId);
+            const wasHidden = menu.classList.contains('hidden');
+            document.querySelectorAll('.hz-dropdown-menu').forEach(m => m.classList.add('hidden'));
+            if (wasHidden) menu.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function renderPools() {
+            const tbody = document.getElementById('pools-tbody');
+            const filterVal = document.getElementById('filter-input').value.toLowerCase();
+            const agFilter = document.getElementById('access-group-select').value;
+
+            const filtered = pools.filter(p => {
+                const matchText = p.id.toLowerCase().includes(filterVal)
+                    || p.displayName.toLowerCase().includes(filterVal)
+                    || p.vcenter.toLowerCase().includes(filterVal);
+                const matchAg = agFilter === 'All' || p.accessGroup === agFilter;
+                return matchText && matchAg;
+            });
+
+            tbody.innerHTML = '';
+            filtered.forEach(p => {
+                const isSelected = selectedIds.has(p.id);
+                const tr = document.createElement('tr');
+                if (isSelected) tr.classList.add('selected');
+
+                tr.innerHTML = `
+                    <td class="text-center">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleRowSelection('${p.id}')" class="rounded-[2px] border-gray-400 cursor-pointer">
+                    </td>
+                    <td>
+                        <div class="flex items-center space-x-1.5">
+                            <i data-lucide="monitor" class="w-4 h-4 text-[#4a7ba7] shrink-0"></i>
+                            <a href="#" onclick="openPoolDetail('${p.id}'); return false;" class="text-[#0072a3] hover:underline font-normal">${p.id}</a>
+                            ${p.warning ? `<span title="${p.warningMsg}" class="inline-flex items-center text-amber-500"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 fill-amber-400 text-amber-800"></i></span>` : ''}
+                            ${p.status === 'Disabled' ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-gray-200 text-gray-600">Disabled</span>` : ''}
+                        </div>
+                    </td>
+                    <td>${p.displayName}</td>
+                    <td>${p.type}</td>
+                    <td>${p.source}</td>
+                    <td>${p.assignment}</td>
+                    <td>${p.vcenter}</td>
+                    <td>${p.entitled}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('items-count-text').innerText = filtered.length === 0
+                ? '0 items'
+                : `1 - ${filtered.length} of ${filtered.length} items`;
+            document.getElementById('selected-count-text').innerText = selectedIds.size > 0
+                ? `${selectedIds.size} selected`
+                : '';
+            const dashCount = document.getElementById('dash-pool-count');
+            if (dashCount) dashCount.innerText = `${pools.length} Automated Pools`;
+
+            updateToolbarState();
+            lucide.createIcons();
+        }
+
+        function toggleRoleMenu() {
+            document.getElementById('role-dropdown').classList.toggle('hidden');
+        }
+
+        function setConsoleRole(role) {
+            currentRole = role;
+            document.getElementById('role-dropdown').classList.add('hidden');
+
+            const isReadOnly = role === 'readonly';
+            document.getElementById('current-username').innerText = isReadOnly ? 'viewer_ops' : 'administrator';
+            document.getElementById('readonly-badge').classList.toggle('hidden', !isReadOnly);
+            document.getElementById('check-admin').classList.toggle('hidden', isReadOnly);
+            document.getElementById('check-readonly').classList.toggle('hidden', !isReadOnly);
+
+            updateToolbarState();
+            if (!document.getElementById('view-pool-detail').classList.contains('hidden')) {
+                renderPoolDetail();
+            }
+            showToast(isReadOnly
+                ? 'Switched to viewer_ops (Read-Only): All write/modify actions disabled'
+                : 'Switched to administrator (Full Control): All wizards & actions unlocked');
+        }
+
+        function toggleRowSelection(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
+            }
+            renderPools();
+        }
+
+        function toggleSelectAll(cb) {
+            if (cb.checked) {
+                pools.forEach(p => selectedIds.add(p.id));
+            } else {
+                selectedIds.clear();
+            }
+            renderPools();
+        }
+
+        function updateToolbarState() {
+            const count = selectedIds.size;
+            const isReadOnly = currentRole === 'readonly';
+
+            // In Read-only role, all create/modify/delete actions remain permanently disabled
+            document.getElementById('btn-add').disabled = isReadOnly;
+            document.getElementById('btn-edit').disabled = isReadOnly || count !== 1;
+            document.getElementById('btn-duplicate').disabled = isReadOnly || count !== 1;
+            document.getElementById('btn-delete').disabled = isReadOnly || count === 0;
+            document.getElementById('btn-entitlements').disabled = isReadOnly || count !== 1;
+            document.getElementById('btn-status').disabled = isReadOnly || count === 0;
+            document.getElementById('btn-access-group').disabled = isReadOnly || count === 0;
+
+            const roTip = isReadOnly ? 'Disabled: Insufficient permissions (Read-only role)' : '';
+            ['btn-add', 'btn-edit', 'btn-duplicate', 'btn-delete', 'btn-entitlements', 'btn-status', 'btn-access-group'].forEach(id => {
+                document.getElementById(id).title = roTip;
+            });
+        }
+
+        // =========================================================================
+        // 1. MULTI-STEP ADD DESKTOP POOL WIZARD (7 Authentic Steps)
+        // =========================================================================
+        const wizardSteps = [
+            'Type',
+            'vCenter Server',
+            'User Assignment',
+            'Desktop Pool Identification',
+            'Provisioning Settings',
+            'vCenter Settings',
+            'Ready to Complete'
+        ];
+        let currentWizardStep = 0;
+        let wizardData = {};
+
+        function openAddWizard() {
+            currentWizardStep = 0;
+            wizardData = {
+                type: 'Automated Desktop Pool',
+                source: 'Instant Clone',
+                vcenter: '10.33.105.138',
+                assignment: 'Dedicated Assignment',
+                id: '',
+                displayName: '',
+                accessGroup: 'Root',
+                namingPattern: 'VDI-WIN11-{n:fixed=2}',
+                maxMachines: 10,
+                spareMachines: 2,
+                goldenImage: 'Win11-23H2-GoldenMaster',
+                snapshot: 'Snap_2026_11_PatchTuesday',
+                entitleAfter: true
+            };
+            renderWizard();
+            openModal('add-wizard-modal');
+        }
+
+        function renderWizard() {
+            const stepper = document.getElementById('wizard-stepper');
+            stepper.innerHTML = wizardSteps.map((s, idx) => `
+                <div class="wizard-step ${idx === currentWizardStep ? 'active' : idx < currentWizardStep ? 'completed' : ''}">
+                    <span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center border ${idx === currentWizardStep ? 'border-[#0072a3] bg-[#0072a3] text-white' : idx < currentWizardStep ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-400 text-gray-500'}">
+                        ${idx < currentWizardStep ? '✓' : idx + 1}
+                    </span>
+                    <span>${s}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('wizard-step-indicator').innerText = `Step ${currentWizardStep + 1} of ${wizardSteps.length}`;
+            document.getElementById('wiz-btn-back').disabled = currentWizardStep === 0;
+            document.getElementById('wiz-btn-next').innerText = currentWizardStep === wizardSteps.length - 1 ? 'Submit' : 'Next';
+
+            const container = document.getElementById('wizard-step-container');
+            if (currentWizardStep === 0) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">Type</h4>
+                    <p class="text-gray-500">Select the type of desktop pool you want to create.</p>
+                    <div class="space-y-3 pt-2">
+                        <label class="flex items-start space-x-2.5 p-3 border rounded-[3px] cursor-pointer ${wizardData.type === 'Automated Desktop Pool' ? 'border-[#0072a3] bg-[#f2f7fa]' : 'border-gray-200'}">
+                            <input type="radio" name="wiz-type" checked onchange="wizardData.type='Automated Desktop Pool'" class="mt-0.5 accent-[#0072a3]">
+                            <div>
+                                <div class="font-semibold text-gray-800">Automated Desktop Pool</div>
+                                <div class="text-gray-500 mt-0.5">Horizon uses a vCenter Server virtual machine template or snapshot to generate identical VMs.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start space-x-2.5 p-3 border rounded-[3px] cursor-pointer ${wizardData.type === 'Manual Desktop Pool' ? 'border-[#0072a3] bg-[#f2f7fa]' : 'border-gray-200'}">
+                            <input type="radio" name="wiz-type" ${wizardData.type === 'Manual Desktop Pool' ? 'checked' : ''} onchange="wizardData.type='Manual Desktop Pool'" class="mt-0.5 accent-[#0072a3]">
+                            <div>
+                                <div class="font-semibold text-gray-800">Manual Desktop Pool</div>
+                                <div class="text-gray-500 mt-0.5">Select existing vCenter Server VMs, physical machines, or third-party virtual machines.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start space-x-2.5 p-3 border rounded-[3px] cursor-pointer ${wizardData.type === 'RDS Desktop Pool' ? 'border-[#0072a3] bg-[#f2f7fa]' : 'border-gray-200'}">
+                            <input type="radio" name="wiz-type" ${wizardData.type === 'RDS Desktop Pool' ? 'checked' : ''} onchange="wizardData.type='RDS Desktop Pool'" class="mt-0.5 accent-[#0072a3]">
+                            <div>
+                                <div class="font-semibold text-gray-800">RDS Desktop Pool</div>
+                                <div class="text-gray-500 mt-0.5">Provide session-based desktops hosted on an RDSH farm.</div>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            } else if (currentWizardStep === 1) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">vCenter Server</h4>
+                    <p class="text-gray-500">Choose whether to create Instant Clones or Full Virtual Machines.</p>
+                    <div class="space-y-3 pt-2">
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="wiz-clone" checked onchange="wizardData.source='Instant Clone'" class="accent-[#0072a3]">
+                            <span class="font-semibold">Instant Clone</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="wiz-clone" ${wizardData.source === 'Full Virtual Machines' ? 'checked' : ''} onchange="wizardData.source='Full Virtual Machines'" class="accent-[#0072a3]">
+                            <span class="font-semibold">Full Virtual Machines</span>
+                        </label>
+                        <div class="pt-3">
+                            <label class="block font-semibold text-gray-700 mb-1">vCenter Server</label>
+                            <select onchange="wizardData.vcenter=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                                <option value="10.33.105.138">10.33.105.138 (vcenter-lab6.corp.local)</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (currentWizardStep === 2) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">User Assignment</h4>
+                    <p class="text-gray-500">Determine how end users are assigned to desktops in this pool.</p>
+                    <div class="space-y-3 pt-2">
+                        <label class="flex items-start space-x-2.5 p-3 border rounded-[3px] cursor-pointer ${wizardData.assignment === 'Dedicated Assignment' ? 'border-[#0072a3] bg-[#f2f7fa]' : 'border-gray-200'}">
+                            <input type="radio" name="wiz-assign" ${wizardData.assignment === 'Dedicated Assignment' ? 'checked' : ''} onchange="wizardData.assignment='Dedicated Assignment'" class="mt-0.5 accent-[#0072a3]">
+                            <div>
+                                <div class="font-semibold text-gray-800">Dedicated</div>
+                                <div class="text-gray-500">Each user is assigned a specific remote desktop and returns to the same machine at each login.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start space-x-2.5 p-3 border rounded-[3px] cursor-pointer ${wizardData.assignment === 'Floating Assignment' ? 'border-[#0072a3] bg-[#f2f7fa]' : 'border-gray-200'}">
+                            <input type="radio" name="wiz-assign" ${wizardData.assignment === 'Floating Assignment' ? 'checked' : ''} onchange="wizardData.assignment='Floating Assignment'" class="mt-0.5 accent-[#0072a3]">
+                            <div>
+                                <div class="font-semibold text-gray-800">Floating</div>
+                                <div class="text-gray-500">Users are assigned random desktops from the pool. Ideal for shift workers or stateless VDI.</div>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            } else if (currentWizardStep === 3) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">Desktop Pool Identification</h4>
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ID *</label>
+                            <input type="text" id="wiz-id" value="${wizardData.id}" oninput="wizardData.id=this.value" placeholder="e.g., Pool_Finance_Win11" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Display Name</label>
+                            <input type="text" id="wiz-disp" value="${wizardData.displayName}" oninput="wizardData.displayName=this.value" placeholder="Shown to users in Horizon Client" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Access Group</label>
+                            <select onchange="wizardData.accessGroup=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                                <option value="Root" ${wizardData.accessGroup === 'Root' ? 'selected' : ''}>Root (/)</option>
+                                <option value="Finance" ${wizardData.accessGroup === 'Finance' ? 'selected' : ''}>Finance</option>
+                                <option value="Engineering" ${wizardData.accessGroup === 'Engineering' ? 'selected' : ''}>Engineering</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (currentWizardStep === 4) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">Provisioning Settings</h4>
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Naming Pattern *</label>
+                            <input type="text" value="${wizardData.namingPattern}" oninput="wizardData.namingPattern=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">Maximum Machines</label>
+                                <input type="number" value="${wizardData.maxMachines}" oninput="wizardData.maxMachines=parseInt(this.value)||1" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">Spare (Powered On) Machines</label>
+                                <input type="number" value="${wizardData.spareMachines}" oninput="wizardData.spareMachines=parseInt(this.value)||0" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentWizardStep === 5) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">vCenter Settings</h4>
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Golden Image in vCenter</label>
+                            <select onchange="wizardData.goldenImage=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                                <option value="Win11-23H2-GoldenMaster">Win11-23H2-GoldenMaster</option>
+                                <option value="Win10-1909-Master">Win10-1909-Master</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Snapshot</label>
+                            <select onchange="wizardData.snapshot=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                                <option value="Snap_2026_11_PatchTuesday">Snap_2026_11_PatchTuesday</option>
+                                <option value="Base_Image_v1">Base_Image_v1</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">VM Folder Location</label>
+                            <input type="text" value="/Datacenter-LAB6/vm/Horizon-Clones" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                        </div>
+                    </div>
+                `;
+            } else if (currentWizardStep === 6) {
+                container.innerHTML = `
+                    <h4 class="text-base font-medium text-[#313131]">Ready to Complete</h4>
+                    <p class="text-gray-500">Review the desktop pool configuration before submitting.</p>
+                    <div class="border border-gray-200 rounded-[2px] divide-y divide-gray-200 bg-[#fafafa]">
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">Type</span><span class="font-medium">${wizardData.type}</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">Source</span><span class="font-medium">vCenter (${wizardData.source})</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">User Assignment</span><span class="font-medium">${wizardData.assignment}</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">ID</span><span class="font-medium">${wizardData.id || '(Not set)'}</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">Naming Pattern</span><span class="font-medium">${wizardData.namingPattern}</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">Maximum Machines</span><span class="font-medium">${wizardData.maxMachines}</span></div>
+                        <div class="px-3 py-2 flex justify-between"><span class="text-gray-500">Golden Image / Snapshot</span><span class="font-medium">${wizardData.goldenImage} / ${wizardData.snapshot}</span></div>
+                    </div>
+                    <label class="flex items-center space-x-2 pt-2">
+                        <input type="checkbox" ${wizardData.entitleAfter ? 'checked' : ''} onchange="wizardData.entitleAfter=this.checked" class="accent-[#0072a3]">
+                        <span>Entitle users after adding pool</span>
+                    </label>
+                `;
+            }
+        }
+
+        function prevWizardStep() {
+            if (currentWizardStep > 0) {
+                currentWizardStep--;
+                renderWizard();
+            }
+        }
+
+        function nextWizardStep() {
+            if (currentWizardStep === 3 && !wizardData.id.trim()) {
+                showToast('Please enter a unique Desktop Pool ID.');
+                return;
+            }
+            if (currentWizardStep < wizardSteps.length - 1) {
+                currentWizardStep++;
+                renderWizard();
+            } else {
+                const newPool = {
+                    id: wizardData.id.trim(),
+                    displayName: wizardData.displayName.trim() || wizardData.id.trim(),
+                    type: wizardData.type,
+                    source: `vCenter (${wizardData.source})`,
+                    assignment: wizardData.assignment,
+                    vcenter: wizardData.vcenter,
+                    entitled: 0,
+                    entitledPrincipals: [],
+                    warning: true,
+                    warningMsg: 'No users or groups are entitled to this desktop pool.',
+                    status: 'Enabled',
+                    provisioning: true,
+                    accessGroup: wizardData.accessGroup,
+                    namingPattern: wizardData.namingPattern,
+                    maxMachines: wizardData.maxMachines,
+                    spareMachines: wizardData.spareMachines,
+                    goldenImage: wizardData.goldenImage,
+                    snapshot: wizardData.snapshot,
+                    protocol: 'VMware Blast',
+                    htmlAccess: true
+                };
+                pools.push(newPool);
+                closeModal('add-wizard-modal');
+                renderPools();
+                showToast(`Created Desktop Pool "${newPool.id}"`);
+                if (wizardData.entitleAfter) {
+                    openEntitlementsModal('add', newPool.id);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 2. EDIT DESKTOP POOL MULTI-TAB MODAL
+        // =========================================================================
+        let editingPoolObj = null;
+        let currentEditTab = 'general';
+
+        function openEditModal(explicitId = null) {
+            const id = explicitId || Array.from(selectedIds)[0];
+            const pool = pools.find(p => p.id === id);
+            if (!pool) return;
+            editingPoolObj = { ...pool };
+            document.getElementById('edit-modal-pool-title').innerText = pool.id;
+            switchEditTab('general');
+            openModal('edit-pool-modal');
+        }
+
+        function switchEditTab(tab) {
+            currentEditTab = tab;
+            ['general', 'provisioning', 'vcenter', 'poolsettings', 'display'].forEach(t => {
+                document.getElementById(`etab-${t}`).classList.toggle('active', t === tab);
+            });
+            const body = document.getElementById('edit-tab-body');
+            if (tab === 'general') {
+                body.innerHTML = `
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">ID (Read-only)</label>
+                        <input type="text" value="${editingPoolObj.id}" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Display Name</label>
+                        <input type="text" value="${editingPoolObj.displayName}" oninput="editingPoolObj.displayName=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Access Group</label>
+                        <select onchange="editingPoolObj.accessGroup=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                            <option value="Root" ${editingPoolObj.accessGroup === 'Root' ? 'selected' : ''}>Root (/)</option>
+                            <option value="Finance" ${editingPoolObj.accessGroup === 'Finance' ? 'selected' : ''}>Finance</option>
+                            <option value="Engineering" ${editingPoolObj.accessGroup === 'Engineering' ? 'selected' : ''}>Engineering</option>
+                        </select>
+                    </div>
+                `;
+            } else if (tab === 'provisioning') {
+                body.innerHTML = `
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" ${editingPoolObj.provisioning ? 'checked' : ''} onchange="editingPoolObj.provisioning=this.checked" class="accent-[#0072a3]">
+                        <span class="font-semibold">Enable Provisioning</span>
+                    </label>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Naming Pattern</label>
+                        <input type="text" value="${editingPoolObj.namingPattern}" oninput="editingPoolObj.namingPattern=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Maximum Machines</label>
+                            <input type="number" value="${editingPoolObj.maxMachines}" oninput="editingPoolObj.maxMachines=parseInt(this.value)||1" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">Spare (Powered On) Machines</label>
+                            <input type="number" value="${editingPoolObj.spareMachines}" oninput="editingPoolObj.spareMachines=parseInt(this.value)||0" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5">
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'vcenter') {
+                body.innerHTML = `
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">vCenter Server</label>
+                        <input type="text" value="${editingPoolObj.vcenter}" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Golden Image</label>
+                        <input type="text" value="${editingPoolObj.goldenImage}" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Current Snapshot</label>
+                        <input type="text" value="${editingPoolObj.snapshot}" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                    </div>
+                `;
+            } else if (tab === 'poolsettings') {
+                body.innerHTML = `
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">State</label>
+                        <select onchange="editingPoolObj.status=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                            <option value="Enabled" ${editingPoolObj.status === 'Enabled' ? 'selected' : ''}>Enabled</option>
+                            <option value="Disabled" ${editingPoolObj.status === 'Disabled' ? 'selected' : ''}>Disabled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Automatic Assignment</label>
+                        <input type="text" value="${editingPoolObj.assignment}" readonly class="w-full bg-gray-100 border border-gray-300 rounded-[2px] px-2.5 py-1.5 text-gray-600">
+                    </div>
+                `;
+            } else if (tab === 'display') {
+                body.innerHTML = `
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Default Display Protocol</label>
+                        <select onchange="editingPoolObj.protocol=this.value" class="w-full border border-gray-300 rounded-[2px] px-2.5 py-1.5 bg-white">
+                            <option value="VMware Blast" ${editingPoolObj.protocol === 'VMware Blast' ? 'selected' : ''}>VMware Blast</option>
+                            <option value="PCoIP" ${editingPoolObj.protocol === 'PCoIP' ? 'selected' : ''}>PCoIP</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" ${editingPoolObj.htmlAccess ? 'checked' : ''} onchange="editingPoolObj.htmlAccess=this.checked" class="accent-[#0072a3]">
+                        <span>Allow HTML Access (Browser-based VDI)</span>
+                    </label>
+                `;
+            }
+        }
+
+        function saveEditPool() {
+            const idx = pools.findIndex(p => p.id === editingPoolObj.id);
+            if (idx !== -1) {
+                pools[idx] = { ...editingPoolObj };
+            }
+            closeModal('edit-pool-modal');
+            renderPools();
+            if (!document.getElementById('view-pool-detail').classList.contains('hidden')) {
+                renderPoolDetail();
+            }
+            showToast(`Updated settings for "${editingPoolObj.id}"`);
+        }
+
+        // =========================================================================
+        // 3. ENTITLEMENTS, DUPLICATE, DELETE, STATUS, ACCESS GROUP, UNENTITLED
+        // =========================================================================
+        let entitleMode = 'add';
+        function openEntitlementsModal(mode, explicitId = null) {
+            entitleMode = mode;
+            targetModalPoolId = explicitId || Array.from(selectedIds)[0];
+            const pool = pools.find(p => p.id === targetModalPoolId);
+            if (!pool) return;
+            document.getElementById('entitle-modal-title').innerText = mode === 'add'
+                ? `Add Entitlements - ${pool.id}`
+                : `Remove Entitlements - ${pool.id}`;
+            searchAdPrincipals();
+            openModal('entitlements-modal');
+        }
+
+        function searchAdPrincipals() {
+            const q = document.getElementById('ad-search-input').value.toLowerCase();
+            const pool = pools.find(p => p.id === targetModalPoolId);
+            const list = entitleMode === 'add'
+                ? adDirectory.filter(a => a.name.toLowerCase().includes(q))
+                : adDirectory.filter(a => pool.entitledPrincipals.includes(a.name));
+
+            const tbody = document.getElementById('ad-principals-tbody');
+            tbody.innerHTML = list.length === 0
+                ? `<tr><td colspan="4" class="text-center text-gray-400 py-4">No matching users or groups found.</td></tr>`
+                : list.map(item => `
+                    <tr>
+                        <td><input type="checkbox" class="ad-principal-cb" value="${item.name}"></td>
+                        <td class="font-medium">${item.name}</td>
+                        <td>${item.type}</td>
+                        <td>${item.domain}</td>
+                    </tr>
+                `).join('');
+        }
+
+        function applyEntitlements() {
+            const pool = pools.find(p => p.id === targetModalPoolId);
+            if (!pool) return;
+            const checked = Array.from(document.querySelectorAll('.ad-principal-cb:checked')).map(cb => cb.value);
+            if (entitleMode === 'add') {
+                checked.forEach(name => {
+                    if (!pool.entitledPrincipals.includes(name)) pool.entitledPrincipals.push(name);
+                });
+            } else {
+                pool.entitledPrincipals = pool.entitledPrincipals.filter(name => !checked.includes(name));
+            }
+            pool.entitled = pool.entitledPrincipals.length;
+            pool.warning = pool.entitled === 0;
+            closeModal('entitlements-modal');
+            renderPools();
+            if (!document.getElementById('view-pool-detail').classList.contains('hidden')) {
+                renderPoolDetail();
+            }
+            showToast(`Updated entitlements for "${pool.id}" (${pool.entitled} entitled)`);
+        }
+
+        function openDuplicateModal(explicitId = null) {
+            targetModalPoolId = explicitId || Array.from(selectedIds)[0];
+            const orig = pools.find(p => p.id === targetModalPoolId);
+            if (!orig) return;
+            document.getElementById('dup-pool-id').value = `${orig.id}_Copy`;
+            document.getElementById('dup-pool-name').value = `${orig.displayName} Copy`;
+            document.getElementById('dup-pool-pattern').value = `VDI-COPY-{n:fixed=2}`;
+            openModal('duplicate-modal');
+        }
+
+        function confirmDuplicatePool() {
+            const orig = pools.find(p => p.id === targetModalPoolId);
+            const newId = document.getElementById('dup-pool-id').value.trim();
+            if (!orig || !newId) return;
+            pools.push({
+                ...orig,
+                id: newId,
+                displayName: document.getElementById('dup-pool-name').value.trim() || newId,
+                namingPattern: document.getElementById('dup-pool-pattern').value.trim() || orig.namingPattern,
+                entitled: 0,
+                entitledPrincipals: [],
+                warning: true
+            });
+            selectedIds.clear();
+            closeModal('duplicate-modal');
+            renderPools();
+            showToast(`Duplicated "${orig.id}" as "${newId}"`);
+        }
+
+        function openDeleteModal(explicitId = null) {
+            targetModalPoolId = explicitId;
+            const ids = explicitId ? [explicitId] : Array.from(selectedIds);
+            document.getElementById('delete-pool-names').innerText = `Pools: ${ids.join(', ')}`;
+            openModal('delete-modal');
+        }
+
+        function confirmDeletePools() {
+            const ids = targetModalPoolId ? [targetModalPoolId] : Array.from(selectedIds);
+            pools = pools.filter(p => !ids.includes(p.id));
+            selectedIds.clear();
+            document.getElementById('select-all-cb').checked = false;
+            closeModal('delete-modal');
+            if (!document.getElementById('view-pool-detail').classList.contains('hidden')) {
+                switchView('desktops');
+            } else {
+                renderPools();
+            }
+            showToast(`Deleted ${ids.length} desktop pool(s)`);
+        }
+
+        function updatePoolStatus(newStatus) {
+            selectedIds.forEach(id => {
+                const p = pools.find(item => item.id === id);
+                if (p) p.status = newStatus;
+            });
+            renderPools();
+            showToast(`Set status to ${newStatus} for ${selectedIds.size} pool(s)`);
+        }
+
+        function updateProvisioningStatus(enabled) {
+            selectedIds.forEach(id => {
+                const p = pools.find(item => item.id === id);
+                if (p) p.provisioning = enabled;
+            });
+            showToast(`${enabled ? 'Enabled' : 'Disabled'} provisioning for ${selectedIds.size} pool(s)`);
+        }
+
+        function openAccessGroupModal() {
+            openModal('access-group-modal');
+        }
+
+        function confirmChangeAccessGroup() {
+            const ag = document.getElementById('target-access-group').value;
+            selectedIds.forEach(id => {
+                const p = pools.find(item => item.id === id);
+                if (p) p.accessGroup = ag;
+            });
+            closeModal('access-group-modal');
+            renderPools();
+            showToast(`Moved ${selectedIds.size} pool(s) to Access Group "${ag}"`);
+        }
+
+        function openUnentitledModal(type) {
+            document.getElementById('unentitled-modal-title').innerText = type === 'machines'
+                ? 'View Unentitled Machines'
+                : 'View Unentitled Policies';
+            document.getElementById('unentitled-modal-body').innerHTML = type === 'machines'
+                ? `<div class="border border-gray-200 rounded-[2px] p-6 text-center text-gray-500">0 unentitled dedicated machines found in Pod Cluster-H77-LAB6.</div>`
+                : `<div class="border border-gray-200 rounded-[2px] p-6 text-center text-gray-500">0 unentitled machine policies found.</div>`;
+            openModal('unentitled-modal');
+        }
+
+        // =========================================================================
+        // 4. POOL DRILL-DOWN DETAIL VIEW (Summary, Machines, InstantClone, etc.)
+        // =========================================================================
+        function openPoolDetail(id) {
+            activeDetailPoolId = id;
+            activeDetailTab = 'summary';
+            ['desktops', 'dashboard', 'sessions', 'generic'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            document.getElementById('view-pool-detail').classList.remove('hidden');
+            renderPoolDetail();
+        }
+
+        function switchDetailTab(tab) {
+            activeDetailTab = tab;
+            renderPoolDetail();
+        }
+
+        function renderPoolDetail() {
+            const pool = pools.find(p => p.id === activeDetailPoolId);
+            if (!pool) return;
+            const isReadOnly = currentRole === 'readonly';
+
+            document.getElementById('detail-breadcrumb-id').innerText = pool.id;
+            document.getElementById('detail-title').innerText = pool.id;
+            const badge = document.getElementById('detail-status-badge');
+            badge.innerText = pool.status;
+            badge.className = pool.status === 'Enabled'
+                ? 'text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium'
+                : 'text-[11px] px-2 py-0.5 rounded bg-gray-200 text-gray-700 font-medium';
+
+            ['detail-btn-edit', 'detail-btn-duplicate', 'detail-btn-delete', 'detail-btn-maintain', 'detail-btn-entitle'].forEach(btnId => {
+                document.getElementById(btnId).disabled = isReadOnly;
+            });
+
+            ['summary', 'machines', 'icdetails', 'sessions', 'entitlements', 'policies', 'tasks'].forEach(t => {
+                document.getElementById(`dtab-${t}`).classList.toggle('active', t === activeDetailTab);
+            });
+
+            const container = document.getElementById('detail-tab-content');
+            if (activeDetailTab === 'summary') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                        <div class="border border-[#d7d7d7] rounded-[3px] p-4 space-y-2.5">
+                            <h3 class="font-semibold text-sm text-[#313131] border-b border-gray-200 pb-2">General</h3>
+                            <div class="flex justify-between"><span class="text-gray-500">ID</span><span class="font-medium">${pool.id}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Display Name</span><span>${pool.displayName}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Type</span><span>${pool.type}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">User Assignment</span><span>${pool.assignment}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Access Group</span><span>${pool.accessGroup}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">State</span><span>${pool.status}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Provisioning</span><span>${pool.provisioning ? 'Enabled' : 'Disabled'}</span></div>
+                        </div>
+                        <div class="border border-[#d7d7d7] rounded-[3px] p-4 space-y-2.5">
+                            <h3 class="font-semibold text-sm text-[#313131] border-b border-gray-200 pb-2">vCenter Server & Image</h3>
+                            <div class="flex justify-between"><span class="text-gray-500">vCenter Server</span><span>${pool.vcenter}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Golden Image</span><span>${pool.goldenImage}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Current Snapshot</span><span class="font-medium text-[#0072a3]">${pool.snapshot}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Naming Pattern</span><span>${pool.namingPattern}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Maximum / Spare Machines</span><span>${pool.maxMachines} / ${pool.spareMachines}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">Default Protocol</span><span>${pool.protocol} (HTML Access: ${pool.htmlAccess ? 'Yes' : 'No'})</span></div>
+                        </div>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'machines') {
+                const prefix = pool.namingPattern.split('{')[0];
+                container.innerHTML = `
+                    <div class="border border-[#d7d7d7] rounded-[2px] overflow-x-auto">
+                        <table class="w-full text-left hz-table">
+                            <thead><tr><th>Machine Name</th><th>DNS Name</th><th>User</th><th>Host</th><th>Agent Version</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-[#0072a3] font-medium">${prefix}01</td>
+                                    <td>${prefix.toLowerCase()}01.corp.local</td>
+                                    <td>—</td>
+                                    <td>esxi-01.corp.local</td>
+                                    <td>8.12.0</td>
+                                    <td><span class="text-emerald-700 font-medium">Available</span></td>
+                                    <td><button onclick="launchAdminVdi('${prefix}01')" class="text-xs text-[#0072a3] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> HTML Access</button></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-[#0072a3] font-medium">${prefix}02</td>
+                                    <td>${prefix.toLowerCase()}02.corp.local</td>
+                                    <td>—</td>
+                                    <td>esxi-02.corp.local</td>
+                                    <td>8.12.0</td>
+                                    <td><span class="text-emerald-700 font-medium">Available</span></td>
+                                    <td><button onclick="launchAdminVdi('${prefix}02')" class="text-xs text-[#0072a3] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> HTML Access</button></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-[#0072a3] font-medium">${prefix}03</td>
+                                    <td>${prefix.toLowerCase()}03.corp.local</td>
+                                    <td>—</td>
+                                    <td>esxi-01.corp.local</td>
+                                    <td>8.12.0</td>
+                                    <td><span class="text-emerald-700 font-medium">Available</span></td>
+                                    <td><button onclick="launchAdminVdi('${prefix}03')" class="text-xs text-[#0072a3] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> HTML Access</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'icdetails') {
+                const prefix = pool.namingPattern.split('{')[0];
+                container.innerHTML = `
+                    <div class="border border-[#d7d7d7] rounded-[2px] overflow-x-auto">
+                        <table class="w-full text-left hz-table">
+                            <thead><tr><th>Machine Name</th><th>Current Image</th><th>Current Snapshot</th><th>Pending Image</th><th>Clone State</th></tr></thead>
+                            <tbody>
+                                <tr><td>${prefix}01</td><td>${pool.goldenImage}</td><td>${pool.snapshot}</td><td>—</td><td>Provisioned</td></tr>
+                                <tr><td>${prefix}02</td><td>${pool.goldenImage}</td><td>${pool.snapshot}</td><td>—</td><td>Provisioned</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (activeDetailTab === 'entitlements') {
+                container.innerHTML = `
+                    <div class="border border-[#d7d7d7] rounded-[2px] overflow-x-auto">
+                        <table class="w-full text-left hz-table">
+                            <thead><tr><th>Name</th><th>Type</th><th>Domain</th></tr></thead>
+                            <tbody>
+                                ${pool.entitledPrincipals.length === 0
+                                    ? `<tr><td colspan="3" class="text-center text-gray-400 py-6">No users or groups entitled to ${pool.id}.</td></tr>`
+                                    : pool.entitledPrincipals.map(n => `<tr><td class="font-medium">${n}</td><td>Group / User</td><td>corp.local</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<div class="border border-[#d7d7d7] rounded-[2px] p-8 text-center text-xs text-gray-500">No items to display in ${activeDetailTab}.</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function openPushImageModal() {
+            openModal('push-image-modal');
+        }
+
+        function confirmPushImage() {
+            const snap = document.getElementById('push-snapshot-select').value;
+            const pool = pools.find(p => p.id === activeDetailPoolId);
+            if (pool) pool.snapshot = snap;
+            closeModal('push-image-modal');
+            renderPoolDetail();
+            showToast(`Scheduled Instant Clone Push Image (${snap}) for "${pool.id}"`);
+        }
+
+        function exportPoolsCsv() {
+            const headers = ['ID', 'Display Name', 'Type', 'Source', 'User Assignment', 'vCenter Server', 'Entitled'];
+            const rows = pools.map(p => [p.id, p.displayName, p.type, p.source, p.assignment, p.vcenter, p.entitled].join(','));
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'horizon-desktop-pools.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported Desktop Pools list to CSV');
+        }
+
+        function switchView(view) {
+            ['desktops', 'dashboard', 'sessions', 'pool-detail', 'generic'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.querySelectorAll('.hz-nav-item').forEach(n => n.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${view}`);
+            if (activeNav) activeNav.classList.add('active');
+
+            if (['desktops', 'dashboard', 'sessions'].includes(view)) {
+                const targetView = document.getElementById(`view-${view}`);
+                if (targetView) targetView.classList.remove('hidden');
+            } else {
+                renderGenericSidebarView(view);
+            }
+
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar) sidebar.classList.add('-translate-x-full');
+            }
+        }
+
+        function renderGenericSidebarView(view) {
+            const isReadOnly = currentRole === 'readonly';
+            const viewEl = document.getElementById('view-generic');
+            const titleEl = document.getElementById('generic-view-title');
+            const toolbarEl = document.getElementById('generic-view-toolbar');
+            const bodyEl = document.getElementById('generic-view-body');
+            viewEl.classList.remove('hidden');
+
+            const viewsConfig = {
+                applications: {
+                    title: 'Application Pools',
+                    buttons: ['Add', 'Edit', 'Delete', 'Entitlements', 'Status'],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>ID</th><th>Display Name</th><th>Farm</th><th>Version</th><th>Entitled</th></tr></thead><tbody><tr><td class="text-[#0072a3]">SAP_GUI_8</td><td>SAP GUI 8.00</td><td>Farm-RDSH-01</td><td>8.00</td><td>2</td></tr><tr><td class="text-[#0072a3]">Excel_365</td><td>Microsoft Excel 365</td><td>Farm-RDSH-01</td><td>16.0</td><td>5</td></tr></tbody></table>`
+                },
+                farms: {
+                    title: 'Farms',
+                    buttons: ['Add', 'Edit', 'Delete', 'Maintain'],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>ID</th><th>Type</th><th>Source</th><th>RDS Hosts</th><th>Status</th></tr></thead><tbody><tr><td class="text-[#0072a3]">Farm-RDSH-01</td><td>Automated Farm</td><td>vCenter (Instant clone)</td><td>2</td><td>Enabled</td></tr></tbody></table>`
+                },
+                machines: {
+                    title: 'Machines',
+                    buttons: ['Remove', 'Restart', 'Reset', 'Enter Maintenance Mode'],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>Machine Name</th><th>Desktop Pool</th><th>User</th><th>Host</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td class="text-[#0072a3] font-medium">VDI-DVS-01</td><td>Pool_DVS</td><td>—</td><td>esxi-01.corp.local</td><td>Available</td><td><button onclick="launchAdminVdi('VDI-DVS-01')" class="text-xs text-[#0072a3] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> HTML Access</button></td></tr><tr><td class="text-[#0072a3] font-medium">VDI-STD-01</td><td>Pool_Standard</td><td>—</td><td>esxi-02.corp.local</td><td>Available</td><td><button onclick="launchAdminVdi('VDI-STD-01')" class="text-xs text-[#0072a3] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> HTML Access</button></td></tr></tbody></table>`
+                },
+                disks: {
+                    title: 'Persistent Disks',
+                    buttons: ['Edit', 'Detach', 'Recreate Machine'],
+                    html: `<div class="p-8 text-center text-xs text-gray-500">No persistent disks configured in Pod Cluster-H77-LAB6.</div>`
+                },
+                users: {
+                    title: 'Users and Groups',
+                    buttons: ['Entitlements'],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>Name</th><th>Type</th><th>Domain</th><th>Desktop Entitlements</th></tr></thead><tbody><tr><td>CORP\\Domain Users</td><td>Group</td><td>corp.local</td><td>0</td></tr><tr><td>CORP\\administrator</td><td>User</td><td>corp.local</td><td>0</td></tr></tbody></table>`
+                },
+                events: {
+                    title: 'Events',
+                    buttons: [],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>Time</th><th>Severity</th><th>Source</th><th>Message</th></tr></thead><tbody><tr><td>05/06/2020, 3:14 PM</td><td>Info</td><td>Broker</td><td>Instant clone pool Pool_DVS initialized</td></tr><tr><td>05/06/2020, 3:10 PM</td><td>Info</td><td>Admin</td><td>Administrator logged in to Horizon Console</td></tr></tbody></table>`
+                },
+                helpdesk: {
+                    title: 'Horizon Help Desk Tool',
+                    buttons: [],
+                    html: `<div class="p-6 text-xs space-y-3"><p class="text-gray-600">Search for a user to inspect active VDI sessions, latency, Blast Extreme metrics, and running processes.</p><div class="flex gap-2 max-w-md"><input type="text" placeholder="Enter username (e.g., somchai.p)" class="flex-1 border border-gray-300 rounded-[2px] px-2.5 py-1.5"><button onclick="showToast('User session lookup complete')" class="hz-btn">Search</button></div></div>`
+                },
+                servers: {
+                    title: 'Servers',
+                    buttons: ['Add', 'Edit', 'Delete'],
+                    html: `<table class="w-full text-left hz-table"><thead><tr><th>Server Name</th><th>Type</th><th>Version</th><th>Status</th></tr></thead><tbody><tr><td>10.33.105.138</td><td>vCenter Server</td><td>7.0.3</td><td>Connected</td></tr><tr><td>hz-conn-01.corp.local</td><td>Connection Server</td><td>8.12.0</td><td>Healthy</td></tr></tbody></table>`
+                },
+                globalsettings: {
+                    title: 'Global Settings',
+                    buttons: ['Edit'],
+                    html: `<div class="p-5 text-xs space-y-2.5"><div class="flex justify-between max-w-lg border-b pb-2"><span class="text-gray-500">Horizon Console Session Timeout</span><span class="font-medium">30 minutes</span></div><div class="flex justify-between max-w-lg border-b pb-2"><span class="text-gray-500">Enable Automatic Status Updates</span><span class="font-medium">Yes</span></div><div class="flex justify-between max-w-lg border-b pb-2"><span class="text-gray-500">Pre-login Message</span><span class="font-medium">Disabled</span></div></div>`
+                }
+            };
+
+            const cfg = viewsConfig[view] || viewsConfig.events;
+            titleEl.innerText = cfg.title;
+            toolbarEl.innerHTML = cfg.buttons.map(b => `<button ${isReadOnly ? 'disabled title="Disabled: Read-only role"' : ''} onclick="showToast('${b} clicked')" class="hz-btn">${b}</button>`).join('');
+            bodyEl.innerHTML = cfg.html;
+            lucide.createIcons();
+        }
+
+        function toggleSection(id) {
+            const sec = document.getElementById(id);
+            const chev = document.getElementById(`chev-${id}`);
+            if (sec) sec.classList.toggle('hidden');
+            if (chev && sec) {
+                chev.setAttribute('data-lucide', sec.classList.contains('hidden') ? 'chevron-right' : 'chevron-down');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleDashHealthGroup(id) {
+            toggleSection(id);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('translate-y-16', 'opacity-0');
+            }, 2500);
+        }
+
+        // /rdp Direct Login Handler - simplified
+        function connectRDPDirect(host) {
+            showToast(`RDP portal opening for ${host}...`);
+            // In production, connect through the WebRDP gateway
+            // For now, navigate to RDP login page
+            window.location.href = '/rdp?host=' + encodeURIComponent(host);
+        }
+
+        // Direct VDI Launcher for Admin Console (Simulates Blast HTML Access)
+        function launchAdminVdi(vmName) {
+            showToast(`Launching HTML Access to ${vmName} via Blast Extreme...`);
+            setTimeout(() => {
+                const overlay = document.createElement('div');
+                overlay.id = 'admin-vdi-modal-overlay';
+                overlay.className = 'fixed inset-0 bg-[#001724] z-50 flex flex-col';
+                overlay.innerHTML = `
+                    <div class="bg-[#002538] text-white px-4 py-2.5 flex items-center justify-between border-b border-white/15 text-xs">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="font-medium">${vmName} (Connected via Blast Extreme)</span>
+                        </div>
+                        <button onclick="document.getElementById('admin-vdi-modal-overlay').remove()" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-white font-medium">Disconnect</button>
+                    </div>
+                    <div class="flex-1 bg-gradient-to-br from-[#0f4c81] to-[#0a2e4d] relative flex items-center justify-center text-white">
+                        <div class="text-center space-y-2">
+                            <div class="text-2xl font-light">Simulated VDI Session: ${vmName}</div>
+                            <p class="text-xs text-gray-300">Windows 11 Enterprise (Horizon Agent 8.12 Active)</p>
+                        </div>
+                        <div class="absolute bottom-4 left-4 bg-black/40 px-3 py-1.5 rounded text-[11px] text-gray-200">
+                            Protocol: Blast (H.264) | Resolution: 1920x1080
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            }, 600);
+        }
+    </script>
+</body>
+</html>        / /   / r d p   D i r e c t   L o g i n   H a n d l e r  
+ 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Remote desktop | Inet VDI</title>
+    <link rel="stylesheet" href="./web-rdp.css" />
+    <script type="module" src="./web-rdp.js"></script>
+  </head>
+  <body class="session-page">
+    <main id="desktop-view" class="desktop-view">
+      <header id="toolbar" class="toolbar connection-bar" aria-label="Session connection bar">
+        <div id="toolbar-drag-handle" class="drag-handle" title="Drag to reposition connection bar" aria-label="Drag handle">
+          <span class="drag-dots" aria-hidden="true">⋮⋮</span>
+        </div>
+        <button id="toolbar-pin-button" class="toolbar-icon-button" type="button" title="Auto-hide connection bar" aria-label="Pin connection bar" aria-pressed="false">
+          <svg class="icon-pin" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6l.8.8.8-.8v-6H18v-2l-2-2z"/>
+          </svg>
+        </button>
+        <a class="session-brand" href="/" aria-label="Inet VDI home">
+          <span class="brand-mark small" aria-hidden="true">VDI</span>
+          <span>INET <b>VDI</b></span>
+        </a>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <span class="connection-indicator"><i></i><span id="connection-status" role="status">Connecting...</span></span>
+        <div class="toolbar-actions">
+          <button id="upload-button" type="button" disabled title="Upload file"><span aria-hidden="true">↑</span> Upload</button>
+          <button id="send-windows-key" class="toolbar-icon-button" type="button" disabled title="Send Windows key (⊞)" aria-label="Send Windows key">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M0 2.3l6.5-.9v6.3H0V2.3zm7.3-1l8.7-1.3v7.4H7.3V1.3zM16 8.7v7.4l-8.7-1.2V8.7H16zM6.5 14.7L0 13.7V8.7h6.5v6z"/>
+            </svg>
+          </button>
+          <button id="ctrl-alt-del" class="ctrl-alt-del-button" type="button" disabled title="Send Ctrl+Alt+Del" aria-label="Send Ctrl+Alt+Del">
+            <svg class="icon-cad" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- Top-right key: Del -->
+              <rect x="14" y="3" width="7.5" height="7.5" rx="1.5" fill="currentColor" fill-opacity="0.18"/>
+              <text x="17.75" y="6.75" font-size="4.2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none">D</text>
+              <!-- Bottom-left key: Ctrl -->
+              <rect x="2.5" y="13.5" width="7.5" height="7.5" rx="1.5" fill="currentColor" fill-opacity="0.18"/>
+              <text x="6.25" y="17.25" font-size="4.2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none">C</text>
+              <!-- Bottom-middle key: Alt -->
+              <rect x="11.5" y="13.5" width="7.5" height="7.5" rx="1.5" fill="currentColor" fill-opacity="0.18"/>
+              <text x="15.25" y="17.25" font-size="4.2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor" stroke="none">A</text>
+            </svg>
+          </button>
+          <button id="fullscreen-button" type="button" title="Full screen">Full screen</button>
+          <button id="disconnect-button" class="danger-button" type="button" disabled title="Disconnect session">Disconnect</button>
+        </div>
+        <button id="toolbar-collapse-button" class="toolbar-icon-button" type="button" title="Hide connection bar" aria-label="Hide connection bar">
+          <span aria-hidden="true">▲</span>
+        </button>
+        <div id="toolbar-tab" class="toolbar-tab" title="Click or hover to show connection bar" aria-label="Show connection bar">
+          <span class="drag-dots small" aria-hidden="true">⋮⋮</span>
+          <span class="tab-label">INET VDI</span>
+          <span class="tab-arrow" aria-hidden="true">▼</span>
+        </div>
+      </header>
+      <section id="workspace" class="workspace" tabindex="-1">
+        <div id="remote-screen" class="remote-screen"></div>
+        <aside id="transfer-panel" class="transfer-panel" hidden>
+          <div class="transfer-heading">
+            <strong>Files on remote clipboard</strong>
+            <button id="close-transfers" class="icon-button" type="button" aria-label="Close file list">&times;</button>
+          </div>
+          <div id="remote-files" class="remote-files"></div>
+        </aside>
+      </section>
+      <div id="message" class="message" role="status" hidden></div>
+      <input id="file-picker" type="file" multiple hidden />
+    </main>
+  </body>
+</html>
